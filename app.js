@@ -147,7 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.NexusFileCloud.mount();
       } else { showToast("File Cloud could not be loaded."); }
     } else {
-      if (currentView === "missions" || currentView === "planner") {
+      if (currentView !== "overview") {
         if (pageContent) pageContent.innerHTML = overviewMarkup;
       }
 
