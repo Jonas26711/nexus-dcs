@@ -1587,3 +1587,34 @@ button {
 
 .mp-plan-export{flex:0 0 28px;height:30px;border:1px solid var(--border, #303744);border-radius:7px;background:var(--surface, #202631);color:var(--muted, #929baa);font-size:16px;cursor:pointer}
 .mp-plan-export:hover{color:var(--text, #edf0f4);border-color:var(--accent, #8b9db8)}
+
+/* MISSION PLANNER v0.3 — OPERATION OVERVIEW */
+.mp-v3-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(255px,.8fr);gap:18px;align-items:start}
+.mp-v3-side{display:grid;gap:15px;position:sticky;top:18px;min-width:0}
+.mp-v3-panel{padding:21px;border:1px solid var(--border);border-radius:8px;background:var(--surface);min-width:0}
+.mp-v3-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 17px}
+.mp-v3-head h2{margin-top:5px;color:var(--text);font-size:16px;font-weight:500}
+.mp-v3-head small,.mp-v3-head>span{color:var(--subtle);font:9px "DM Mono",monospace;letter-spacing:.8px}
+.mp-v3-field{display:flex;flex-direction:column;gap:7px;min-width:0;margin-bottom:14px}.mp-v3-field.full{width:100%}
+.mp-v3-field label{color:var(--muted);font:9px "DM Mono",monospace;letter-spacing:.6px}
+.mp-v3-field input,.mp-v3-field select,.mp-v3-field textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--border);border-radius:5px;background:var(--input,#11161e);color:var(--text);font:12px "DM Sans",sans-serif}
+.mp-v3-field textarea{resize:vertical;line-height:1.55}.mp-v3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}
+.mp-v3-panel hr{border:0;border-top:1px solid var(--border);margin:12px 0 24px}
+.mp-v3-secondary{padding:9px 11px;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--text);font-size:10px;cursor:pointer}.mp-v3-secondary:hover,.mp-v3-icon:hover{border-color:var(--accent)}
+.mp-v3-secondary.wide{display:block;width:100%;margin-top:8px;text-align:left}.mp-v3-help{margin:-7px 0 15px;color:var(--muted);font-size:10px;line-height:1.6}
+.mp-v3-team{padding:13px;margin:10px 0;border:1px solid var(--border);border-radius:6px;background:rgba(255,255,255,.015)}
+.mp-v3-team-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:var(--muted);font:9px "DM Mono",monospace}
+.mp-v3-remove,.mp-v3-icon{width:28px;height:28px;border:1px solid var(--border);border-radius:4px;background:transparent;color:var(--muted);cursor:pointer}
+.mp-v3-remove{font-size:18px}.mp-v3-remove:hover,.mp-v3-icon.danger:hover{color:#e18b8b;border-color:#805c5c}
+.mp-v3-summary{padding-top:8px;border-top:1px solid var(--border);color:var(--subtle);font:9px "DM Mono",monospace}
+.mp-v3-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}.mp-v3-actions>span{color:var(--muted);font-size:10px}.mp-v3-actions .primary-button{border:0;cursor:pointer}
+.mp-v3-plan{display:flex;align-items:center;gap:5px;padding:10px 0;border-top:1px solid var(--border)}
+.mp-v3-plan>button:first-child{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;border:0;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.mp-v3-plan small{color:var(--subtle);font:8px "DM Mono",monospace}.mp-v3-plan strong{font-size:11px;font-weight:500;overflow-wrap:anywhere}.mp-v3-plan span{color:var(--muted);font-size:9px}
+.mp-v3-icon{flex:0 0 27px;width:27px;height:27px}.mp-v3-icon.danger:hover{color:#e18b8b}
+.mp-v3-empty{padding:20px 10px;color:var(--muted);font-size:10px;text-align:center;line-height:1.6}
+.mp-v3-publish h2{margin:8px 0;color:var(--text);font-size:15px;font-weight:500}.mp-v3-publish p{color:var(--muted);font-size:10px;line-height:1.6}
+.mp-v3-offline{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);color:var(--subtle);font:8px "DM Mono",monospace;letter-spacing:.5px}
+.mp-v3-preview{margin-top:18px}.mp-v3-preview[hidden]{display:none}.mp-v3-preview pre{padding:15px;border:1px solid var(--border);border-radius:5px;background:rgba(0,0,0,.12);color:var(--text);font:11px/1.7 "DM Sans",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:950px){.mp-v3-layout{grid-template-columns:1fr}.mp-v3-side{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.mp-v3-panel{padding:15px}.mp-v3-grid,.mp-v3-side{grid-template-columns:1fr}.mp-v3-actions{align-items:stretch;flex-direction:column}.mp-v3-actions .primary-button{width:100%}.mp-v3-head>span{display:none}}
