@@ -685,6 +685,22 @@
     render();
   }
 
-  window.NexusMissionControl = { mount };
+  async function importFile(file) {
+    if (!file || !file.name.toLowerCase().endsWith(".miz")) throw new Error("Please select a .miz file.");
+    if (file.size > 100 * 1024 * 1024) throw new Error("File exceeds the 100 MB limit.");
+    if (!window.JSZip) throw new Error("JSZip could not be loaded.");
+    const archive = await JSZip.loadAsync(file);
+    const missionFile = archive.file(/^mission$/i)[0];
+    if (!missionFile) throw new Error("No mission file found inside the archive.");
+    const parsed = parseLua(await missionFile.async("string"));
+    const mission = analyseMission(parsed, file.name);
+    state.missions = state.missions.filter(item => item.filename !== file.name);
+    state.missions.unshift(mission);
+    state.activeMission = mission.id;
+    saveMissions();
+    return mission;
+  }
+
+  window.NexusMissionControl = { mount, importFile };
 
 })();
