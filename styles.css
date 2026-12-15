@@ -1360,3 +1360,170 @@ button {
     padding: 9px 11px;
   }
 }
+
+
+/* MISSION CONTROL — IMPORTER COMPONENTS */
+
+.mc-mission-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 9px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.mc-mission-row:hover,
+.mc-mission-row.selected {
+  background: var(--green-bg);
+}
+
+.mc-row-icon {
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.mc-row-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mc-row-main strong {
+  font-size: 10px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.mc-row-main small,
+.mc-row-meta {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.mc-row-meta {
+  white-space: nowrap;
+}
+
+.mc-empty-icon {
+  color: var(--subtle);
+  font-size: 23px;
+}
+
+.mc-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mc-delete {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.mc-delete:hover {
+  border-color: #805c5c;
+  color: #d29b9b;
+}
+
+.mc-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.mc-metric-grid > div {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: rgba(255,255,255,0.015);
+}
+
+.mc-metric-grid small,
+.mc-weather small {
+  display: block;
+  color: var(--subtle);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.4px;
+}
+
+.mc-metric-grid strong,
+.mc-weather strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.mc-group-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.mc-group-row + .mc-group-row {
+  margin-top: 7px;
+}
+
+.mc-group-row strong {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.mc-group-row small,
+.mc-group-row > span,
+.mc-muted {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.mc-group-row small {
+  display: block;
+  margin-top: 4px;
+}
+
+.mc-weather {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mc-weather > div {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+@media (max-width: 600px) {
+  .mc-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mc-row-meta {
+    display: none;
+  }
+}
