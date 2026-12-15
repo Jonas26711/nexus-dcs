@@ -1,0 +1,753 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101319">
+  <meta name="description" content="NEXUS DCS — Digital Operations Platform">
+  <title>NEXUS DCS | Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark">N</span>
+        <span class="brand-copy">
+          <strong>NEXUS<span> DCS</span></strong>
+          <small>OPERATIONS PLATFORM</small>
+        </span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="main-nav">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-item" data-view="missions"><span class="nav-icon">⌖</span> Missions <span class="nav-count">00</span></button>
+        <button class="nav-item" data-view="planner"><span class="nav-icon">⌁</span> Mission Planner</button>
+        <button class="nav-item" data-view="briefings"><span class="nav-icon">▤</span> Briefing Generator</button>
+        <button class="nav-item" data-view="radio"><span class="nav-icon">◉</span> Radio Manager</button>
+        <button class="nav-item" data-view="flightmap"><span class="nav-icon">◎</span> Flight Map <span class="soon-dot"></span></button>
+      </nav>
+
+      <div class="sidebar-label secondary-label">MANAGEMENT</div>
+      <nav class="main-nav">
+        <button class="nav-item" data-view="pilots"><span class="nav-icon">♙</span> Pilots</button>
+        <button class="nav-item" data-view="operations"><span class="nav-icon">▣</span> Operations Bot</button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="connection-indicator">
+          <span class="status-dot muted"></span>
+          <span>Backend not connected</span>
+        </div>
+        <div class="version-row">
+          <span>NEXUS DCS</span>
+          <span>v0.1.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div class="breadcrumbs">
+          <span>Workspace</span>
+          <span class="crumb-divider">/</span>
+          <strong id="breadcrumbCurrent">Overview</strong>
+        </div>
+        <div class="topbar-right">
+          <span class="environment-tag">
+            <span class="status-dot muted"></span>
+            DEVELOPMENT
+          </span>
+          <div class="avatar">JD</div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow">COMMAND OVERVIEW <span class="eyebrow-line"></span></div>
+            <h1 id="pageTitle">Operations overview</h1>
+            <p id="pageSubtitle">Your mission workspace at a glance.</p>
+          </div>
+          <div class="date-block">
+            <span class="date-label">LOCAL DATE</span>
+            <strong id="currentDate">—</strong>
+          </div>
+        </section>
+
+        <section class="welcome-panel">
+          <div class="welcome-copy">
+            <div class="welcome-kicker">
+              <span class="live-square"></span>
+              SYSTEM READY FOR SETUP
+            </div>
+            <h2>Welcome to <span>NEXUS DCS.</span></h2>
+            <p>A shared workspace for mission planning, flight operations and squadron coordination.</p>
+            <button class="primary-button" data-open-view="missions">
+              Explore missions <span>→</span>
+            </button>
+          </div>
+
+          <div class="welcome-graphic" aria-hidden="true">
+            <div class="radar-ring ring-one"></div>
+            <div class="radar-ring ring-two"></div>
+            <div class="radar-ring ring-three"></div>
+            <div class="radar-cross horizontal"></div>
+            <div class="radar-cross vertical"></div>
+            <div class="radar-sweep"></div>
+            <span class="radar-point point-one"></span>
+            <span class="radar-point point-two"></span>
+            <span class="radar-point point-three"></span>
+            <span class="radar-label label-one">N 48°</span>
+            <span class="radar-label label-two">E 011°</span>
+          </div>
+        </section>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>MISSIONS</span><span class="stat-symbol">⌖</span></div>
+            <div class="stat-value">00</div>
+            <div class="stat-foot">No missions created yet</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>REGISTERED PILOTS</span><span class="stat-symbol">♙</span></div>
+            <div class="stat-value">00</div>
+            <div class="stat-foot">Squadron roster is empty</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>PLANNED OPERATIONS</span><span class="stat-symbol">▣</span></div>
+            <div class="stat-value">00</div>
+            <div class="stat-foot">Nothing scheduled</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>SYSTEM STATUS</span><span class="stat-symbol status-symbol">●</span></div>
+            <div class="stat-value status-text">SETUP</div>
+            <div class="stat-foot">Core services not configured</div>
+          </article>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">YOUR WORKSPACE</div>
+              <h2>Applications</h2>
+            </div>
+            <span class="section-meta">06 MODULES</span>
+          </div>
+
+          <div class="module-grid">
+            <button class="module-card" data-open-view="missions">
+              <span class="module-icon">⌖</span>
+              <span class="module-status available">FOUNDATION</span>
+              <strong>Mission Control</strong>
+              <small>Central mission database and operational overview.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="planner">
+              <span class="module-icon">⌁</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Mission Planner</strong>
+              <small>Build flight plans, routes and mission packages.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="briefings">
+              <span class="module-icon">▤</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Briefing Generator</strong>
+              <small>Create structured and shareable mission briefings.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="radio">
+              <span class="module-icon">◉</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Radio Manager</strong>
+              <small>Organize frequencies, channels and callsigns.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="flightmap">
+              <span class="module-icon">◎</span>
+              <span class="module-status later">LATER PHASE</span>
+              <strong>Flight Map</strong>
+              <small>Live flight tracking and shared situational display.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="operations">
+              <span class="module-icon">▣</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Operations Bot</strong>
+              <small>Connect Discord operations with this dashboard.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">ACTIVITY</div>
+                <h2>Recent activity</h2>
+              </div>
+              <span class="panel-count">0 EVENTS</span>
+            </div>
+            <div class="empty-state">
+              <span class="empty-icon">⌁</span>
+              <strong>No activity recorded</strong>
+              <p>Mission creation and operational updates will appear here.</p>
+            </div>
+          </article>
+
+          <article class="panel quick-panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">QUICK ACCESS</div>
+                <h2>Get started</h2>
+              </div>
+            </div>
+
+            <button class="quick-link" data-open-view="missions">
+              <span class="quick-link-icon">＋</span>
+              <span><strong>Create a mission</strong><small>Start a new mission record</small></span>
+              <b>→</b>
+            </button>
+
+            <button class="quick-link" data-open-view="pilots">
+              <span class="quick-link-icon">♙</span>
+              <span><strong>Set up pilot roster</strong><small>Prepare your squadron list</small></span>
+              <b>→</b>
+            </button>
+
+            <button class="quick-link" data-open-view="operations">
+              <span class="quick-link-icon">⌘</span>
+              <span><strong>Configure Discord bot</strong><small>Connect your community tools</small></span>
+              <b>→</b>
+            </button>
+          </article>
+        </section>
+
+        <footer class="footer">
+          <span>NEXUS DCS <span class="footer-separator">·</span> DIGITAL OPERATIONS PLATFORM</span>
+          <span>BUILT FOR THE MISSION</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101319">
+  <meta name="description" content="NEXUS DCS — Digital Operations Platform">
+  <title>NEXUS DCS | Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark">N</span>
+        <span class="brand-copy">
+          <strong>NEXUS<span> DCS</span></strong>
+          <small>OPERATIONS PLATFORM</small>
+        </span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="main-nav">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-item" data-view="missions"><span class="nav-icon">⌖</span> Missions <span class="nav-count">00</span></button>
+        <button class="nav-item" data-view="planner"><span class="nav-icon">⌁</span> Mission Planner</button>
+        <button class="nav-item" data-view="briefings"><span class="nav-icon">▤</span> Briefing Generator</button>
+        <button class="nav-item" data-view="radio"><span class="nav-icon">◉</span> Radio Manager</button>
+        <button class="nav-item" data-view="flightmap"><span class="nav-icon">◎</span> Flight Map <span class="soon-dot"></span></button>
+      </nav>
+
+      <div class="sidebar-label secondary-label">MANAGEMENT</div>
+      <nav class="main-nav">
+        <button class="nav-item" data-view="pilots"><span class="nav-icon">♙</span> Pilots</button>
+        <button class="nav-item" data-view="operations"><span class="nav-icon">▣</span> Operations Bot</button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="connection-indicator">
+          <span class="status-dot muted"></span>
+          <span>Backend not connected</span>
+        </div>
+        <div class="version-row">
+          <span>NEXUS DCS</span>
+          <span>v0.1.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div class="breadcrumbs">
+          <span>Workspace</span>
+          <span class="crumb-divider">/</span>
+          <strong id="breadcrumbCurrent">Overview</strong>
+        </div>
+        <div class="topbar-right">
+          <span class="environment-tag">
+            <span class="status-dot muted"></span>
+            DEVELOPMENT
+          </span>
+          <div class="avatar">JD</div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow">COMMAND OVERVIEW <span class="eyebrow-line"></span></div>
+            <h1 id="pageTitle">Operations overview</h1>
+            <p id="pageSubtitle">Your mission workspace at a glance.</p>
+          </div>
+          <div class="date-block">
+            <span class="date-label">LOCAL DATE</span>
+            <strong id="currentDate">—</strong>
+          </div>
+        </section>
+
+        <section class="welcome-panel">
+          <div class="welcome-copy">
+            <div class="welcome-kicker">
+              <span class="live-square"></span>
+              SYSTEM READY FOR SETUP
+            </div>
+            <h2>Welcome to <span>NEXUS DCS.</span></h2>
+            <p>A shared workspace for mission planning, flight operations and squadron coordination.</p>
+            <button class="primary-button" data-open-view="missions">
+              Explore missions <span>→</span>
+            </button>
+          </div>
+
+          <div class="welcome-graphic" aria-hidden="true">
+            <div class="radar-ring ring-one"></div>
+            <div class="radar-ring ring-two"></div>
+            <div class="radar-ring ring-three"></div>
+            <div class="radar-cross horizontal"></div>
+            <div class="radar-cross vertical"></div>
+            <div class="radar-sweep"></div>
+            <span class="radar-point point-one"></span>
+            <span class="radar-point point-two"></span>
+            <span class="radar-point point-three"></span>
+            <span class="radar-label label-one">N 48°</span>
+            <span class="radar-label label-two">E 011°</span>
+          </div>
+        </section>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>MISSIONS</span><span class="stat-symbol">⌖</span></div>
+            <div class="stat-value">00</div>
+            <div class="stat-foot">No missions created yet</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>REGISTERED PILOTS</span><span class="stat-symbol">♙</span></div>
+            <div class="stat-value">00</div>
+            <div class="stat-foot">Squadron roster is empty</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>PLANNED OPERATIONS</span><span class="stat-symbol">▣</span></div>
+            <div class="stat-value">00</div>
+            <div class="stat-foot">Nothing scheduled</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>SYSTEM STATUS</span><span class="stat-symbol status-symbol">●</span></div>
+            <div class="stat-value status-text">SETUP</div>
+            <div class="stat-foot">Core services not configured</div>
+          </article>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">YOUR WORKSPACE</div>
+              <h2>Applications</h2>
+            </div>
+            <span class="section-meta">06 MODULES</span>
+          </div>
+
+          <div class="module-grid">
+            <button class="module-card" data-open-view="missions">
+              <span class="module-icon">⌖</span>
+              <span class="module-status available">FOUNDATION</span>
+              <strong>Mission Control</strong>
+              <small>Central mission database and operational overview.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="planner">
+              <span class="module-icon">⌁</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Mission Planner</strong>
+              <small>Build flight plans, routes and mission packages.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="briefings">
+              <span class="module-icon">▤</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Briefing Generator</strong>
+              <small>Create structured and shareable mission briefings.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="radio">
+              <span class="module-icon">◉</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Radio Manager</strong>
+              <small>Organize frequencies, channels and callsigns.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="flightmap">
+              <span class="module-icon">◎</span>
+              <span class="module-status later">LATER PHASE</span>
+              <strong>Flight Map</strong>
+              <small>Live flight tracking and shared situational display.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="operations">
+              <span class="module-icon">▣</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Operations Bot</strong>
+              <small>Connect Discord operations with this dashboard.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">ACTIVITY</div>
+                <h2>Recent activity</h2>
+              </div>
+              <span class="panel-count">0 EVENTS</span>
+            </div>
+            <div class="empty-state">
+              <span class="empty-icon">⌁</span>
+              <strong>No activity recorded</strong>
+              <p>Mission creation and operational updates will appear here.</p>
+            </div>
+          </article>
+
+          <article class="panel quick-panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">QUICK ACCESS</div>
+                <h2>Get started</h2>
+              </div>
+            </div>
+
+            <button class="quick-link" data-open-view="missions">
+              <span class="quick-link-icon">＋</span>
+              <span><strong>Create a mission</strong><small>Start a new mission record</small></span>
+              <b>→</b>
+            </button>
+
+            <button class="quick-link" data-open-view="pilots">
+              <span class="quick-link-icon">♙</span>
+              <span><strong>Set up pilot roster</strong><small>Prepare your squadron list</small></span>
+              <b>→</b>
+            </button>
+
+            <button class="quick-link" data-open-view="operations">
+              <span class="quick-link-icon">⌘</span>
+              <span><strong>Configure Discord bot</strong><small>Connect your community tools</small></span>
+              <b>→</b>
+            </button>
+          </article>
+        </section>
+
+        <footer class="footer">
+          <span>NEXUS DCS <span class="footer-separator">·</span> DIGITAL OPERATIONS PLATFORM</span>
+          <span>BUILT FOR THE MISSION</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101319">
+  <meta name="description" content="NEXUS DCS — Digital Operations Platform">
+  <title>NEXUS DCS | Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark">N</span>
+        <span class="brand-copy">
+          <strong>NEXUS<span> DCS</span></strong>
+          <small>OPERATIONS PLATFORM</small>
+        </span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="main-nav">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-item" data-view="missions"><span class="nav-icon">⌖</span> Missions <span class="nav-count">00</span></button>
+        <button class="nav-item" data-view="planner"><span class="nav-icon">⌁</span> Mission Planner</button>
+        <button class="nav-item" data-view="briefings"><span class="nav-icon">▤</span> Briefing Generator</button>
+        <button class="nav-item" data-view="radio"><span class="nav-icon">◉</span> Radio Manager</button>
+        <button class="nav-item" data-view="flightmap"><span class="nav-icon">◎</span> Flight Map <span class="soon-dot"></span></button>
+      </nav>
+
+      <div class="sidebar-label secondary-label">MANAGEMENT</div>
+      <nav class="main-nav">
+        <button class="nav-item" data-view="pilots"><span class="nav-icon">♙</span> Pilots</button>
+        <button class="nav-item" data-view="operations"><span class="nav-icon">▣</span> Operations Bot</button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="connection-indicator">
+          <span class="status-dot muted"></span>
+          <span>Backend not connected</span>
+        </div>
+        <div class="version-row">
+          <span>NEXUS DCS</span>
+          <span>v0.1.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div class="breadcrumbs">
+          <span>Workspace</span>
+          <span class="crumb-divider">/</span>
+          <strong id="breadcrumbCurrent">Overview</strong>
+        </div>
+        <div class="topbar-right">
+          <span class="environment-tag">
+            <span class="status-dot muted"></span>
+            DEVELOPMENT
+          </span>
+          <div class="avatar">JD</div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow">COMMAND OVERVIEW <span class="eyebrow-line"></span></div>
+            <h1 id="pageTitle">Operations overview</h1>
+            <p id="pageSubtitle">Your mission workspace at a glance.</p>
+          </div>
+          <div class="date-block">
+            <span class="date-label">LOCAL DATE</span>
+            <strong id="currentDate">—</strong>
+          </div>
+        </section>
+
+        <section class="welcome-panel">
+          <div class="welcome-copy">
+            <div class="welcome-kicker">
+              <span class="live-square"></span>
+              SYSTEM READY FOR SETUP
+            </div>
+            <h2>Welcome to <span>NEXUS DCS.</span></h2>
+            <p>A shared workspace for mission planning, flight operations and squadron coordination.</p>
+            <button class="primary-button" data-open-view="missions">
+              Explore missions <span>→</span>
+            </button>
+          </div>
+
+          <div class="welcome-graphic" aria-hidden="true">
+            <div class="radar-ring ring-one"></div>
+            <div class="radar-ring ring-two"></div>
+            <div class="radar-ring ring-three"></div>
+            <div class="radar-cross horizontal"></div>
+            <div class="radar-cross vertical"></div>
+            <div class="radar-sweep"></div>
+            <span class="radar-point point-one"></span>
+            <span class="radar-point point-two"></span>
+            <span class="radar-point point-three"></span>
+            <span class="radar-label label-one">N 48°</span>
+            <span class="radar-label label-two">E 011°</span>
+          </div>
+        </section>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>MISSIONS</span><span class="stat-symbol">⌖</span></div>
+            <div class="stat-value">00</div>
+            <div class="stat-foot">No missions created yet</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>REGISTERED PILOTS</span><span class="stat-symbol">♙</span></div>
+            <div class="stat-value">00</div>
+            <div class="stat-foot">Squadron roster is empty</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>PLANNED OPERATIONS</span><span class="stat-symbol">▣</span></div>
+            <div class="stat-value">00</div>
+            <div class="stat-foot">Nothing scheduled</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>SYSTEM STATUS</span><span class="stat-symbol status-symbol">●</span></div>
+            <div class="stat-value status-text">SETUP</div>
+            <div class="stat-foot">Core services not configured</div>
+          </article>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">YOUR WORKSPACE</div>
+              <h2>Applications</h2>
+            </div>
+            <span class="section-meta">06 MODULES</span>
+          </div>
+
+          <div class="module-grid">
+            <button class="module-card" data-open-view="missions">
+              <span class="module-icon">⌖</span>
+              <span class="module-status available">FOUNDATION</span>
+              <strong>Mission Control</strong>
+              <small>Central mission database and operational overview.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="planner">
+              <span class="module-icon">⌁</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Mission Planner</strong>
+              <small>Build flight plans, routes and mission packages.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="briefings">
+              <span class="module-icon">▤</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Briefing Generator</strong>
+              <small>Create structured and shareable mission briefings.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="radio">
+              <span class="module-icon">◉</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Radio Manager</strong>
+              <small>Organize frequencies, channels and callsigns.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="flightmap">
+              <span class="module-icon">◎</span>
+              <span class="module-status later">LATER PHASE</span>
+              <strong>Flight Map</strong>
+              <small>Live flight tracking and shared situational display.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+
+            <button class="module-card" data-open-view="operations">
+              <span class="module-icon">▣</span>
+              <span class="module-status planned">PLANNED</span>
+              <strong>Operations Bot</strong>
+              <small>Connect Discord operations with this dashboard.</small>
+              <span class="module-arrow">↗</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">ACTIVITY</div>
+                <h2>Recent activity</h2>
+              </div>
+              <span class="panel-count">0 EVENTS</span>
+            </div>
+            <div class="empty-state">
+              <span class="empty-icon">⌁</span>
+              <strong>No activity recorded</strong>
+              <p>Mission creation and operational updates will appear here.</p>
+            </div>
+          </article>
+
+          <article class="panel quick-panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">QUICK ACCESS</div>
+                <h2>Get started</h2>
+              </div>
+            </div>
+
+            <button class="quick-link" data-open-view="missions">
+              <span class="quick-link-icon">＋</span>
+              <span><strong>Create a mission</strong><small>Start a new mission record</small></span>
+              <b>→</b>
+            </button>
+
+            <button class="quick-link" data-open-view="pilots">
+              <span class="quick-link-icon">♙</span>
+              <span><strong>Set up pilot roster</strong><small>Prepare your squadron list</small></span>
+              <b>→</b>
+            </button>
+
+            <button class="quick-link" data-open-view="operations">
+              <span class="quick-link-icon">⌘</span>
+              <span><strong>Configure Discord bot</strong><small>Connect your community tools</small></span>
+              <b>→</b>
+            </button>
+          </article>
+        </section>
+
+        <footer class="footer">
+          <span>NEXUS DCS <span class="footer-separator">·</span> DIGITAL OPERATIONS PLATFORM</span>
+          <span>BUILT FOR THE MISSION</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
