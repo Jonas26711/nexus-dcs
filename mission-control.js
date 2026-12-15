@@ -595,6 +595,7 @@
     `;
 
     $("#deleteMission").addEventListener("click", () => {
+      if (!window.confirm("Remove this mission from the library?")) return;
       state.missions = state.missions.filter(
         item => item.id !== mission.id
       );
