@@ -249,6 +249,7 @@
             <strong>${escapeHtml(plan.name)}</strong>
             <small>${escapeHtml(plan.date || "Date TBD")} · ${escapeHtml(plan.aircraft)}</small>
           </button>
+          <button type="button" class="mp-plan-export" data-export-plan="${escapeHtml(plan.id)}" aria-label="Export plan">↓</button>
           <button type="button" class="mp-plan-delete" data-delete-plan="${escapeHtml(plan.id)}" aria-label="Delete plan">×</button>
         </article>
       `).join("");
@@ -326,9 +327,26 @@
 
     planList.addEventListener("click", event => {
       const openButton = event.target.closest("[data-open-plan]");
+      const exportButton = event.target.closest("[data-export-plan]");
       const deleteButton = event.target.closest("[data-delete-plan]");
 
       if (openButton) loadPlan(openButton.dataset.openPlan);
+
+      if (exportButton) {
+        const plan = readPlans().find(item => item.id === exportButton.dataset.exportPlan);
+        if (plan) {
+          const blob = new Blob([JSON.stringify(plan, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = (plan.name || "nexus-mission-plan").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".json";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+          showNotice("Mission plan exported");
+        }
+      }
 
       if (deleteButton) {
         const id = deleteButton.dataset.deletePlan;
