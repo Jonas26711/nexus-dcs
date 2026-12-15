@@ -87,41 +87,57 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 2800);
   }
 
-  // NAVIGATION
+  // PAGE CONTENT / NAVIGATION
+  const pageContent = document.querySelector(".page-content");
+  const overviewMarkup = pageContent ? pageContent.innerHTML : "";
+  let currentView = "overview";
+
   function navigateTo(view) {
     const page = pages[view];
 
     if (!page) return;
 
-    // Update active navigation item
     document.querySelectorAll(".nav-item").forEach(button => {
-      button.classList.toggle(
-        "active",
-        button.dataset.view === view
-      );
+      button.classList.toggle("active", button.dataset.view === view);
     });
 
-    // Update page headings
     if (breadcrumbCurrent) {
       breadcrumbCurrent.textContent =
         view === "overview" ? "Overview" : page.title;
     }
 
-    if (pageTitle) {
-      pageTitle.textContent = page.title;
-    }
+    if (pageTitle) pageTitle.textContent = page.title;
+    if (pageSubtitle) pageSubtitle.textContent = page.subtitle;
 
-    if (pageSubtitle) {
-      pageSubtitle.textContent = page.subtitle;
-    }
-
-    // Close mobile sidebar
     sidebar?.classList.remove("open");
 
-    // Overview is the only implemented page for now
-    if (view !== "overview") {
-      showToast(`${page.title} — Module not implemented yet`);
+    if (view === "missions") {
+      if (window.NexusMissionControl &&
+          typeof window.NexusMissionControl.mount === "function") {
+        window.NexusMissionControl.mount();
+      } else if (pageContent) {
+        pageContent.innerHTML = `
+          <section class="page-heading">
+            <div>
+              <div class="eyebrow">MISSION DATABASE</div>
+              <h1>Mission Control</h1>
+              <p>The mission importer could not be loaded.</p>
+            </div>
+          </section>
+        `;
+        showToast("Mission importer could not be loaded. Check the script files.");
+      }
+    } else {
+      if (currentView === "missions" && pageContent) {
+        pageContent.innerHTML = overviewMarkup;
+      }
+
+      if (view !== "overview") {
+        showToast(`${page.title} — Module not implemented yet`);
+      }
     }
+
+    currentView = view;
 
     window.scrollTo({
       top: 0,
