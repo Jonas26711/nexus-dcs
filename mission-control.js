@@ -249,7 +249,7 @@
     );
   }
 
-  function findGroups(object, result = [], depth = 0) {
+  function findGroups(object, result = [], depth = 0, coalition = "Unknown") {
     if (!object || typeof object !== "object" || depth > 15) {
       return result;
     }
@@ -264,10 +264,12 @@
       ) {
         result.push({
           ...value,
-          category: key
+          category: key,
+          coalition
         });
       } else {
-        findGroups(value, result, depth + 1);
+        const nextCoalition = /^(blue|red|neutrals)$/i.test(key) ? key : coalition;
+        findGroups(value, result, depth + 1, nextCoalition);
       }
     }
 
@@ -337,7 +339,8 @@
         category: group.category,
         units: getValues(group.units).map(unit => ({
           name: unit.name || "Unit",
-          type: unit.type || "Unknown"
+          type: unit.type || "Unknown",
+          skill: unit.skill || ""
         }))
       })),
 
