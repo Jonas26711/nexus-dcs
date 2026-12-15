@@ -35,7 +35,11 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     radio: {
       title: "Radio Manager",
-      subtitle: "Manage frequencies and communication channels."
+      subtitle: "Manage mission-specific frequencies and communication channels."
+    },
+    files: {
+      title: "File Cloud",
+      subtitle: "Store and reuse mission files and operation documents."
     },
     flightmap: {
       title: "Flight Map",
@@ -128,13 +132,20 @@ document.addEventListener("DOMContentLoaded", () => {
         showToast("Mission importer could not be loaded. Check the script files.");
       }
     } else if (view === "planner") {
-      if (window.NexusMissionPlanner &&
-          typeof window.NexusMissionPlanner.mount === "function") {
+      if (window.NexusMissionPlanner && typeof window.NexusMissionPlanner.mount === "function") {
         window.NexusMissionPlanner.mount();
       } else if (pageContent) {
         pageContent.innerHTML = '<section class="page-heading"><div><div class="eyebrow">MISSION DESIGN</div><h1>Mission Planner</h1><p>The planner could not be loaded.</p></div></section>';
         showToast("Mission Planner could not be loaded. Check the script files.");
       }
+    } else if (view === "radio") {
+      if (window.NexusRadioManager && typeof window.NexusRadioManager.mount === "function") {
+        window.NexusRadioManager.mount();
+      } else { showToast("Radio Manager could not be loaded."); }
+    } else if (view === "files") {
+      if (window.NexusFileCloud && typeof window.NexusFileCloud.mount === "function") {
+        window.NexusFileCloud.mount();
+      } else { showToast("File Cloud could not be loaded."); }
     } else {
       if (currentView === "missions" || currentView === "planner") {
         if (pageContent) pageContent.innerHTML = overviewMarkup;
