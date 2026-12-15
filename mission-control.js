@@ -697,6 +697,7 @@
     if (!missionFile) throw new Error("No mission file found inside the archive.");
     const parsed = parseLua(await missionFile.async("string"));
     const mission = analyseMission(parsed, file.name);
+    loadMissions();
     state.missions = state.missions.filter(item => item.filename !== file.name);
     state.missions.unshift(mission);
     state.activeMission = mission.id;
