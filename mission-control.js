@@ -249,33 +249,20 @@
     );
   }
 
-  function findGroups(object, result = [], depth = 0, coalition = "Unknown") {
-    if (!object || typeof object !== "object" || depth > 15) {
-      return result;
-    }
-
+  function findGroups(object, result = [], depth = 0, coalition = "Unknown", category = "") {
+    if (!object || typeof object !== "object" || depth > 18) return result;
     for (const [key, value] of Object.entries(object)) {
       if (!value || typeof value !== "object") continue;
-
-      if (
-        value.units &&
-        typeof value.units === "object" &&
-        (value.name || value.groupId)
-      ) {
-        result.push({
-          ...value,
-          category: key,
-          coalition
-        });
+      const nextCoalition = /^(blue|red|neutrals)$/i.test(key) ? key : coalition;
+      const nextCategory = /^(plane|helicopter|vehicle|ship|static)$/i.test(key) ? key : category;
+      if (value.units && typeof value.units === "object" && (value.name || value.groupId)) {
+        result.push({ ...value, category: nextCategory || key, coalition: nextCoalition });
       } else {
-        const nextCoalition = /^(blue|red|neutrals)$/i.test(key) ? key : coalition;
-        findGroups(value, result, depth + 1, nextCoalition);
+        findGroups(value, result, depth + 1, nextCoalition, nextCategory);
       }
     }
-
     return result;
   }
-
   function analyseMission(data, filename) {
     const mission = data.mission || data;
 
@@ -334,15 +321,27 @@
         )
       ],
 
-      groups: groups.map(group => ({
-        name: group.name || "Unnamed group",
-        category: group.category,
-        units: getValues(group.units).map(unit => ({
+      groups: groups.map(group => {
+        const groupUnits = getValues(group.units).map(unit => ({
           name: unit.name || "Unit",
           type: unit.type || "Unknown",
-          skill: unit.skill || ""
-        }))
-      })),
+          skill: unit.skill || "",
+          x: Number.isFinite(Number(unit.x)) ? Number(unit.x) : null,
+          y: Number.isFinite(Number(unit.y)) ? Number(unit.y) : null,
+          payloadConfigured: !!unit.payload,
+          payloadStations: unit.payload?.pylons && typeof unit.payload.pylons === "object" ? Object.keys(unit.payload.pylons).length : 0
+        }));
+        const positions = groupUnits.filter(unit => Number.isFinite(unit.x) && Number.isFinite(unit.y));
+        return {
+          name: group.name || "Unnamed group",
+          category: group.category,
+          coalition: group.coalition || "Unknown",
+          isBase: /base|airfield|airport|airbase|aerodrome/i.test(group.name || ""),
+          units: groupUnits,
+          x: positions.length ? positions.reduce((sum, unit) => sum + unit.x, 0) / positions.length : null,
+          y: positions.length ? positions.reduce((sum, unit) => sum + unit.y, 0) / positions.length : null
+        };
+      }),
 
       weather: {
         temperature: weather.season?.temperature,
@@ -697,6 +696,10 @@
     if (!missionFile) throw new Error("No mission file found inside the archive.");
     const parsed = parseLua(await missionFile.async("string"));
     const mission = analyseMission(parsed, file.name);
+    const frequencyEntry = archive.file("NEXUS/frequencies.json");
+    const sheetEntry = archive.file("NEXUS/mission-sheet.json");
+    mission.nexusFrequencies = frequencyEntry ? JSON.parse(await frequencyEntry.async("string")) : [];
+    mission.nexusSheet = sheetEntry ? JSON.parse(await sheetEntry.async("string")) : null;
     loadMissions();
     state.missions = state.missions.filter(item => item.filename !== file.name);
     state.missions.unshift(mission);
