@@ -69,8 +69,8 @@
     const selectedName = read("nexusDcsActiveMission", missions[0]?.filename || "");
     const selected = missions.find(m => m.filename === selectedName) || missions[0] || null;
     if (!selected) {
-      root.innerHTML = heading("2 / IN FLIGHT", "Live operation", "Coordinate the session and record updates during the mission.", "NO MISSION") +
-        '<section class="od-inflight-empty"><div class="od-placeholder-number">02</div><h2>No mission loaded</h2><p>Import a finished .miz file in Before Flight first. NEXUS will then use its mission groups to prepare the live roster.</p><button class="primary-button" id="odInflightGoPreflight">Open Before Flight →</button></section>';
+      root.innerHTML = heading("2 / IN FLIGHT", "Live operations", "A map-first overview of the pilots taking part in your operation.", "NO MISSION") +
+        '<section class="od-inflight-empty"><div class="od-placeholder-number">02</div><h2>No mission loaded</h2><p>Import a finished .miz file in Before Flight first. You can then prepare the pilot roster and theatre map here.</p><button class="primary-button" id="odInflightGoPreflight">Open Before Flight →</button></section>';
       $("#odInflightGoPreflight", root)?.addEventListener("click", () => go("preflight"));
       return;
     }
@@ -85,105 +85,72 @@
       const count = Math.max(units.filter(u => /client|player/i.test(String(u.skill || ""))).length, Number(slots.pilot || 0));
       for (let i=0;i<count;i++) defaults.push({
         id: encodeURIComponent(g.name + "|" + g.coalition) + "-" + i,
-        group: g.name,
-        side: g.coalition || "unknown",
-        platform: units[0]?.type || g.category || "Unspecified",
-        callsign: g.name + (count > 1 ? " " + (i+1) : ""),
-        pilot: "",
-        status: "Standby"
+        group:g.name, side:String(g.coalition || "blue").toLowerCase(), platform:units[0]?.type || g.category || "Unspecified",
+        callsign:g.name + (count > 1 ? " " + (i+1) : ""), pilot:"",
+        status:"Standby", flightMinutes:0, deaths:0, aircraftDestroyed:0, vehiclesDestroyed:0,
+        mapX:18 + ((defaults.length * 17) % 66), mapY:24 + ((defaults.length * 23) % 54)
       });
     });
-    const participants = state.participants?.length ? state.participants : defaults;
-    const eventRows = (state.events || []).slice().reverse().map(e =>
-      '<article class="od-event-row"><time>' + esc(e.time) + '</time><span>' + esc(e.message) + '</span></article>'
-    ).join("");
-    const statusClass = String(state.status || "PLANNED").toLowerCase();
-    const duration = state.startedAt ? Math.max(0, Math.floor(((state.endedAt || Date.now()) - state.startedAt) / 60000)) : 0;
-    const participantRows = participants.map((p,i) =>
-      '<article class="od-live-pilot" data-live-row="' + i + '">' +
-        '<div class="od-live-pilot-main"><strong>' + esc(p.callsign || p.group || "Pilot") + '</strong><small>' + esc(p.side) + ' · ' + esc(p.platform) + '</small></div>' +
-        '<label>PILOT<input data-live-field="pilot" value="' + esc(p.pilot || "") + '" placeholder="Pilot name"></label>' +
-        '<label>CALLSIGN<input data-live-field="callsign" value="' + esc(p.callsign || "") + '"></label>' +
-        '<label>STATUS<select data-live-field="status">' + ["Standby","Ready","Airborne","Landed","Disconnected"].map(v => '<option ' + ((p.status || "Standby") === v ? "selected" : "") + '>' + v + '</option>').join("") + '</select></label>' +
-        '<button class="od-remove-pilot" data-remove-pilot="' + i + '" title="Remove participant">×</button>' +
-      '</article>'
-    ).join("");
-
+    if (!Array.isArray(state.participants) || !state.participants.length) state.participants = defaults;
+    state.participants = state.participants.map((p,i) => ({
+      flightMinutes:0,deaths:0,aircraftDestroyed:0,vehiclesDestroyed:0,
+      mapX:18 + ((i*17)%66),mapY:24 + ((i*23)%54),status:"Standby",side:"blue",...p
+    }));
+    const participants = state.participants;
     const missionOptions = missions.map(m => '<option value="' + esc(m.filename) + '" ' + (m.filename === selected.filename ? "selected" : "") + '>' + esc(m.name) + ' · ' + esc(m.theatre) + '</option>').join("");
-    root.innerHTML = heading("2 / IN FLIGHT", "Live operation", "Coordinate the session, keep track of participants and record important updates.", selected.theatre + " · " + selected.name) +
-      '<section class="od-live-overview">' +
-        '<div><span class="od-kicker">ACTIVE MISSION</span><h2>' + esc(selected.name) + '</h2><p>' + esc(selected.theatre) + ' · ' + esc(selected.filename) + '</p><label class="od-live-mission-select">SELECT MISSION<select id="odInflightMission">' + missionOptions + '</select></label></div>' +
-        '<div class="od-live-status ' + statusClass + '"><span class="od-live-dot"></span><strong>' + esc(state.status || "PLANNED") + '</strong></div>' +
-      '</section>' +
-      '<section class="od-live-stats">' +
-        '<article><span>PARTICIPANTS</span><b>' + participants.length + '</b></article>' +
-        '<article><span>AIRBORNE</span><b>' + participants.filter(p => p.status === "Airborne").length + '</b></article>' +
-        '<article><span>LANDED</span><b>' + participants.filter(p => p.status === "Landed").length + '</b></article>' +
-        '<article><span>ELAPSED</span><b>' + duration + ' min</b></article>' +
-      '</section>' +
-      '<div class="od-inflight-grid">' +
-        '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">01 / SESSION CONTROL</span><h2>Mission status</h2><p class="od-panel-subtitle">Start, pause or complete the session. Changes are saved in this browser.</p></div></div>' +
-          '<div class="od-session-actions"><button class="primary-button" id="odStartSession">' + (state.status === "LIVE" ? "Resume session" : "Start session") + '</button><button class="ms-secondary" id="odPauseSession">Pause</button><button class="ms-secondary" id="odCompleteSession">Complete</button></div>' +
-          '<div class="od-session-meta"><span>Started</span><b>' + esc(state.startedAt ? new Date(state.startedAt).toLocaleString() : "Not started") + '</b></div><div class="od-session-meta"><span>Completed</span><b>' + esc(state.endedAt ? new Date(state.endedAt).toLocaleString() : "—") + '</b></div>' +
-        '</section>' +
-        '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">02 / EVENT LOG</span><h2>Operation timeline</h2><p class="od-panel-subtitle">Record session notes and coordination updates.</p></div><span class="od-tag">' + (state.events || []).length + ' ENTRIES</span></div>' +
-          '<div class="od-event-compose"><input id="odEventText" maxlength="240" placeholder="Write a short update…"><button class="primary-button" id="odAddEvent">Add entry</button></div>' +
-          '<div class="od-event-list">' + (eventRows || '<p class="od-empty">No updates recorded yet.</p>') + '</div>' +
-        '</section>' +
-      '</div>' +
-      '<section class="od-panel od-live-roster"><div class="od-panel-heading"><div><span class="od-kicker">03 / PARTICIPANTS</span><h2>Pilot roster</h2><p class="od-panel-subtitle">Initial entries are created from player slots configured in Before Flight.</p></div><button class="ms-secondary" id="odAddPilot">＋ Add participant</button></div>' +
-        (participantRows || '<p class="od-empty">No player slots were detected. Add participants manually.</p>') +
-        '<div class="od-panel-footer"><span>Roster and event log are local to this browser. Shared updates require the future NEXUS backend.</span><button class="primary-button" id="odSaveInflight">Save live operation</button></div>' +
-      '</section>';
+    const duration = state.startedAt ? Math.max(0, Math.floor(((state.endedAt || Date.now()) - state.startedAt) / 60000)) : 0;
+    const airborne = participants.filter(p => p.status === "Airborne").length;
+    const markerHtml = participants.map((p,i) => '<button class="od-live-map-marker ' + (String(p.side).toLowerCase()==="red"?"red":"blue") + '" style="left:' + Math.max(2,Math.min(98,Number(p.mapX)||50)) + '%;top:' + Math.max(3,Math.min(97,Number(p.mapY)||50)) + '%" data-focus-pilot="' + i + '" title="' + esc(p.pilot || p.callsign || "Pilot") + '"><span>' + (i+1) + '</span></button>').join("");
+    const rows = participants.map((p,i) => '<article class="od-flight-pilot" data-flight-row="' + i + '">' +
+      '<div class="od-flight-pilot-title"><span class="od-team-dot ' + (String(p.side).toLowerCase()==="red"?"red":"blue") + '"></span><div><strong>' + esc(p.pilot || p.callsign || "Unassigned pilot") + '</strong><small>' + esc(p.platform || "Aircraft not selected") + ' · ' + esc(p.callsign || "No callsign") + '</small></div></div>' +
+      '<label>PILOT NAME<input data-flight-field="pilot" value="' + esc(p.pilot || "") + '" placeholder="Pilot name"></label>' +
+      '<label>AIRCRAFT<input data-flight-field="platform" value="' + esc(p.platform || "") + '" placeholder="Aircraft"></label>' +
+      '<label>TEAM<select data-flight-field="side"><option value="blue" ' + (String(p.side).toLowerCase()==="blue"?"selected":"") + '>Blue</option><option value="red" ' + (String(p.side).toLowerCase()==="red"?"selected":"") + '>Red</option></select></label>' +
+      '<label>STATUS<select data-flight-field="status">' + ["Standby","Ready","Airborne","Landed","Disconnected"].map(v=>'<option '+(p.status===v?"selected":"")+'>'+v+'</option>').join("") + '</select></label>' +
+      '<div class="od-flight-stat-fields"><label>FLIGHT TIME · MIN<input type="number" min="0" data-flight-field="flightMinutes" value="' + Number(p.flightMinutes||0) + '"></label><label>DEATHS<input type="number" min="0" data-flight-field="deaths" value="' + Number(p.deaths||0) + '"></label><label>AIRCRAFT DESTROYED<input type="number" min="0" data-flight-field="aircraftDestroyed" value="' + Number(p.aircraftDestroyed||0) + '"></label><label>VEHICLES DESTROYED<input type="number" min="0" data-flight-field="vehiclesDestroyed" value="' + Number(p.vehiclesDestroyed||0) + '"></label></div>' +
+      '<div class="od-flight-position"><span>MAP POSITION · MANUAL PREVIEW</span><label>X <input type="number" min="0" max="100" data-flight-field="mapX" value="' + Number(p.mapX||50) + '"></label><label>Y <input type="number" min="0" max="100" data-flight-field="mapY" value="' + Number(p.mapY||50) + '"></label><button class="od-remove-pilot" data-remove-flight="' + i + '" title="Remove pilot">×</button></div>' +
+      '</article>').join("");
 
-    $("#odInflightMission",root)?.addEventListener("change", e => { write("nexusDcsActiveMission",e.target.value); renderInFlight(root); });
-    function persist(nextState) {
-      const latest = read(INFLIGHT_KEY, {});
-      latest[selected.filename] = nextState;
-      write(INFLIGHT_KEY, latest);
+    const mapDefault = theatreMapUrl(selected.theatre);
+    root.innerHTML = heading("2 / IN FLIGHT", "Live operations", "Track the roster and review pilot statistics across the active theatre.", selected.theatre + " · " + selected.name) +
+      '<section class="od-live-overview"><div><span class="od-kicker">ACTIVE OPERATION</span><h2>' + esc(selected.name) + '</h2><p>' + esc(selected.theatre) + ' · ' + esc(selected.filename) + '</p><label class="od-live-mission-select">SELECT MISSION<select id="odInflightMission">' + missionOptions + '</select></label></div><div class="od-live-status ' + String(state.status||"PLANNED").toLowerCase() + '"><span class="od-live-dot"></span><strong>' + esc(state.status||"PLANNED") + '</strong></div></section>' +
+      '<section class="od-live-stats"><article><span>REGISTERED PILOTS</span><b>' + participants.length + '</b></article><article><span>AIRBORNE</span><b>' + airborne + '</b></article><article><span>FLIGHT TIME · TOTAL</span><b>' + participants.reduce((n,p)=>n+Number(p.flightMinutes||0),0) + ' min</b></article><article><span>SESSION ELAPSED</span><b>' + duration + ' min</b></article></section>' +
+      '<section class="od-panel od-live-map-panel"><div class="od-panel-heading"><div><span class="od-kicker">01 / THEATRE OVERVIEW</span><h2>' + esc(selected.theatre) + '</h2><p class="od-panel-subtitle">Pilot markers are manual preview positions until the DCS telemetry connection is implemented.</p></div><span class="od-tag">PREVIEW</span></div>' +
+      '<div class="od-live-map-wrap">' + (mapDefault ? '<img id="odLiveMapImage" src="' + mapDefault + '" alt="' + esc(selected.theatre) + ' theatre map">' : '<div class="od-live-map-noimage">Upload a theatre map image to display the operation.</div>') + '<div class="od-live-map-overlay">' + markerHtml + '</div></div>' +
+      '<div class="od-map-upload-row"><label class="ms-upload" for="odLiveMapFile">＋ Upload theatre map</label><input id="odLiveMapFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><span>PNG, JPG or WebP · max 12 MB · saved in this browser</span><button class="ms-secondary" id="odResetMap">Reset to default map</button></div>' +
+      '<div class="od-live-map-legend"><span><i class="od-team-dot blue"></i> Blue team</span><span><i class="od-team-dot red"></i> Red team</span><span>Marker positions are illustrative until live DCS data is connected.</span></div></section>' +
+      '<section class="od-panel od-live-roster"><div class="od-panel-heading"><div><span class="od-kicker">02 / PILOT ROSTER</span><h2>Participants & statistics</h2><p class="od-panel-subtitle">Pilot name, aircraft, team and session statistics. Values can currently be edited manually.</p></div><button class="ms-secondary" id="odAddFlightPilot">＋ Add pilot</button></div>' +
+      (rows || '<p class="od-empty">No pilots registered yet. Add a pilot or connect the future Discord bot.</p>') +
+      '<div class="od-panel-footer"><span>Local browser preview · not yet synced with Discord or DCS.</span><button class="primary-button" id="odSaveFlight">Save operation</button></div></section>' +
+      '<section class="od-panel od-live-session-panel"><div class="od-panel-heading"><div><span class="od-kicker">03 / SESSION CONTROL</span><h2>Operation status</h2><p class="od-panel-subtitle">Session controls are local until a shared backend is connected.</p></div></div><div class="od-session-actions"><button class="primary-button" id="odStartSession">' + (state.status==="LIVE"?"Resume session":"Start session") + '</button><button class="ms-secondary" id="odPauseSession">Pause</button><button class="ms-secondary" id="odCompleteSession">Complete</button></div><div class="od-session-meta"><span>Started</span><b>' + esc(state.startedAt?new Date(state.startedAt).toLocaleString():"Not started") + '</b></div><div class="od-session-meta"><span>Completed</span><b>' + esc(state.endedAt?new Date(state.endedAt).toLocaleString():"—") + '</b></div></section>';
+
+    $("#odInflightMission",root)?.addEventListener("change",e=>{write("nexusDcsActiveMission",e.target.value);renderInFlight(root);});
+    function save() { const latest=read(INFLIGHT_KEY,{}); latest[selected.filename]=state; write(INFLIGHT_KEY,latest); }
+    function collect() {
+      root.querySelectorAll("[data-flight-row]").forEach((row,i)=>{
+        const p=participants[i]; if(!p)return;
+        row.querySelectorAll("[data-flight-field]").forEach(field=>{
+          const key=field.dataset.flightField;
+          p[key]=["flightMinutes","deaths","aircraftDestroyed","vehiclesDestroyed","mapX","mapY"].includes(key)?Math.max(0,Number(field.value)||0):field.value;
+        });
+      });
+      state.participants=participants;
     }
-    function collectParticipants() {
-      return Array.from(root.querySelectorAll("[data-live-row]")).map((row,i) => ({
-        ...(participants[i] || {}),
-        pilot: row.querySelector('[data-live-field="pilot"]')?.value.trim() || "",
-        callsign: row.querySelector('[data-live-field="callsign"]')?.value.trim() || "",
-        status: row.querySelector('[data-live-field="status"]')?.value || "Standby"
-      }));
-    }
-    root.querySelectorAll("[data-live-field]").forEach(el => el.addEventListener("change", () => {
-      state.participants = collectParticipants(); persist(state);
-    }));
-    root.querySelectorAll("[data-remove-pilot]").forEach(btn => btn.addEventListener("click", () => {
-      state.participants = collectParticipants().filter((_,i) => i !== Number(btn.dataset.removePilot));
-      persist(state); renderInFlight(root);
-    }));
-    $("#odSaveInflight",root)?.addEventListener("click", () => {
-      state.participants = collectParticipants(); persist(state); notify("Live operation saved in this browser.");
+    root.querySelectorAll("[data-flight-field]").forEach(field=>field.addEventListener("change",()=>{collect();save();if(["side","pilot","platform","mapX","mapY"].includes(field.dataset.flightField))renderInFlight(root);}));
+    root.querySelectorAll("[data-remove-flight]").forEach(btn=>btn.addEventListener("click",()=>{collect();participants.splice(Number(btn.dataset.removeFlight),1);save();renderInFlight(root);}));
+    $("#odSaveFlight",root)?.addEventListener("click",()=>{collect();save();notify("Operation saved in this browser.");});
+    $("#odAddFlightPilot",root)?.addEventListener("click",()=>{collect();participants.push({id:"manual-"+Date.now(),pilot:"",callsign:"New pilot",platform:"",side:"blue",status:"Standby",flightMinutes:0,deaths:0,aircraftDestroyed:0,vehiclesDestroyed:0,mapX:50,mapY:50});save();renderInFlight(root);});
+    $("#odStartSession",root)?.addEventListener("click",()=>{collect();if(!state.startedAt)state.startedAt=Date.now();state.endedAt=null;state.status="LIVE";save();renderInFlight(root);});
+    $("#odPauseSession",root)?.addEventListener("click",()=>{collect();state.status="PAUSED";save();renderInFlight(root);});
+    $("#odCompleteSession",root)?.addEventListener("click",()=>{collect();state.status="COMPLETED";state.endedAt=Date.now();save();renderInFlight(root);});
+    $("#odLiveMapFile",root)?.addEventListener("change",async e=>{
+      const file=e.target.files?.[0];if(!file)return;
+      if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>12*1024*1024){notify("Choose a PNG, JPG or WebP map smaller than 12 MB.");return;}
+      try { await saveTheatreMap(selected.theatre,file); const img=$("#odLiveMapImage",root); if(img){if(mapUrl?.startsWith("blob:"))URL.revokeObjectURL(mapUrl);mapUrl=URL.createObjectURL(file);img.src=mapUrl;} notify("Theatre map saved for this browser."); }
+      catch(error){notify("Could not save map: "+error.message);} e.target.value="";
     });
-    $("#odAddPilot",root)?.addEventListener("click", () => {
-      state.participants = collectParticipants();
-      state.participants.push({id:"manual-" + Date.now(),group:"Manual entry",side:"—",platform:"—",callsign:"New participant",pilot:"",status:"Standby"});
-      persist(state); renderInFlight(root);
-    });
-    $("#odAddEvent",root)?.addEventListener("click", () => {
-      const input = $("#odEventText",root), message = input?.value.trim();
-      if (!message) { notify("Enter an update first."); return; }
-      state.participants = collectParticipants();
-      state.events = state.events || [];
-      state.events.push({time:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),message});
-      persist(state); renderInFlight(root);
-    });
-    $("#odStartSession",root)?.addEventListener("click", () => {
-      state.participants = collectParticipants();
-      if (!state.startedAt) state.startedAt = Date.now();
-      state.endedAt = null; state.status = "LIVE"; persist(state); renderInFlight(root);
-    });
-    $("#odPauseSession",root)?.addEventListener("click", () => {
-      state.participants = collectParticipants(); state.status = "PAUSED"; persist(state); renderInFlight(root);
-    });
-    $("#odCompleteSession",root)?.addEventListener("click", () => {
-      state.participants = collectParticipants(); state.status = "COMPLETED"; state.endedAt = Date.now(); persist(state); renderInFlight(root);
-    });
+    $("#odResetMap",root)?.addEventListener("click",async()=>{try{const db=await openMapDatabase();await new Promise((resolve,reject)=>{const tx=db.transaction("maps","readwrite");tx.objectStore("maps").delete(selected.theatre);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});const img=$("#odLiveMapImage",root);if(img&&mapDefault)img.src=mapDefault;notify("Default theatre map restored.");}catch(error){notify("Could not reset map: "+error.message);}});
+    root.querySelectorAll("[data-focus-pilot]").forEach(marker=>marker.addEventListener("click",()=>{const row=root.querySelector('[data-flight-row="'+marker.dataset.focusPilot+'"]');row?.scrollIntoView({behavior:"smooth",block:"center"});row?.classList.add("focused");setTimeout(()=>row?.classList.remove("focused"),1200);}));
   }
 
   function renderStage(root, kicker, title, description) {
