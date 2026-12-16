@@ -17,9 +17,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // PAGE CONFIGURATION
   const pages = {
-    overview: {
-      title: "Operations overview",
-      subtitle: "Your mission workspace at a glance."
+    main: {
+      title: "Main",
+      subtitle: "Your central operations workspace."
+    },
+    preflight: {
+      title: "Before Flight",
+      subtitle: "Prepare the mission and publish its information sheet."
+    },
+    inflight: {
+      title: "In Flight",
+      subtitle: "Live mission coordination."
+    },
+    postflight: {
+      title: "After Flight",
+      subtitle: "Debrief and mission review."
     },
     missions: {
       title: "Mission Control",
@@ -94,7 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // PAGE CONTENT / NAVIGATION
   const pageContent = document.querySelector(".page-content");
   const overviewMarkup = pageContent ? pageContent.innerHTML : "";
-  let currentView = "overview";
+  let currentView = "main";
 
   function navigateTo(view) {
     const page = pages[view];
@@ -107,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (breadcrumbCurrent) {
       breadcrumbCurrent.textContent =
-        view === "overview" ? "Overview" : page.title;
+        view === "main" ? "Main" : page.title;
     }
 
     if (pageTitle) pageTitle.textContent = page.title;
@@ -115,7 +127,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     sidebar?.classList.remove("open");
 
-    if (view === "missions") {
+    if (["main", "preflight", "inflight", "postflight"].includes(view)) {
+      if (window.NexusOperationsDashboard && typeof window.NexusOperationsDashboard.mount === "function") {
+        window.NexusOperationsDashboard.mount(view);
+      } else if (pageContent) {
+        pageContent.innerHTML = '<section class="page-heading"><div><div class="eyebrow">OPERATIONS</div><h1>NEXUS DCS</h1><p>The operations dashboard could not be loaded.</p></div></section>';
+        showToast("Operations dashboard could not be loaded. Check operations-dashboard.js.");
+      }
+    } else if (view === "missions") {
       if (window.NexusMissionControl &&
           typeof window.NexusMissionControl.mount === "function") {
         window.NexusMissionControl.mount();
@@ -199,7 +218,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // INITIAL STATE
-  navigateTo("overview");
+  navigateTo("main");
 
   console.log("NEXUS DCS v0.1.0 initialized.");
 
