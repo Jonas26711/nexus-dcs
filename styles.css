@@ -1728,3 +1728,31 @@ button {
 .od-saved-row small{display:block;margin-top:4px;color:var(--muted);font-size:8px;overflow-wrap:anywhere}
 @media(max-width:1100px){.od-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.od-preflight-layout{grid-template-columns:1fr}.od-preflight-side{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.od-radio-row{grid-template-columns:repeat(3,minmax(0,1fr))}.od-radio-unit{grid-column:1/-1}}
 @media(max-width:650px){.od-main-hero{padding:20px}.od-hero-mark{width:70px;height:70px;font-size:20px}.od-stage-grid,.od-team-grid,.od-preflight-side,.od-form-grid{grid-template-columns:1fr}.od-stage-card{min-height:150px}.od-import-panel,.od-note,.od-mission-summary{align-items:flex-start;flex-direction:column}.od-import-actions{flex-wrap:wrap}.od-force-row{grid-template-columns:minmax(0,1fr) 35px 35px minmax(68px,.7fr)}.od-map-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.od-radio-example{grid-template-columns:1fr 1fr}.od-radio-row{grid-template-columns:repeat(2,minmax(0,1fr))}.od-radio-unit{grid-column:1/-1}.od-panel{padding:14px}.od-panel-footer{align-items:stretch;flex-direction:column}.od-panel-footer button{width:100%}.od-preview-actions button{flex:1 1 45%}}
+
+
+/* INFORMATION SHEET — VISUAL PREVIEW */
+.od-visual-sheet{margin-top:16px;padding:22px;border:1px solid var(--border);border-radius:7px;background:#f3f5f7;color:#17202b}
+.od-sheet-top>span{font:9px "DM Mono",monospace;letter-spacing:1px;color:#526174}
+.od-sheet-top h2{margin:9px 0 5px;color:#142235;font-size:23px;font-weight:600}
+.od-sheet-top>p{margin:0;color:#586575;font-size:10px}
+.od-sheet-top h3,.od-sheet-section-title{margin:20px 0 8px;color:#34465a;font:9px "DM Mono",monospace;letter-spacing:.8px}
+.od-sheet-briefing{padding:12px;border-left:3px solid #6b86a6;background:#e6ebf0;color:#1c2938;font-size:10px;line-height:1.7;white-space:pre-wrap}
+.od-sheet-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.od-sheet-team{padding:12px;border:1px solid #cbd3dc;border-radius:5px;background:#fff}
+.od-sheet-team h3{margin:0 0 10px;padding-bottom:8px;border-bottom:3px solid #4779ad;color:#244b72;font:10px "DM Mono",monospace}
+.od-sheet-team.red h3{border-color:#b75a5a;color:#8a3434}
+.od-sheet-category{margin-top:10px}
+.od-sheet-category>b{display:block;margin-bottom:5px;color:#5a6674;font:8px "DM Mono",monospace;text-transform:uppercase}
+.od-sheet-force{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #e6e9ed;color:#1e2935;font-size:8px}
+.od-sheet-force>span:last-child{text-align:right;color:#5d6875;white-space:nowrap}
+.od-sheet-force small{display:block;margin-top:3px;color:#798492;font-size:7px}
+.od-sheet-map{position:relative;overflow:hidden;border:1px solid #cbd3dc;border-radius:5px;background:#e1e5e9}
+.od-sheet-map img{display:block;width:100%;max-height:380px;object-fit:contain}
+.od-sheet-map-marker{position:absolute;border:2px solid #c28a24;background:rgba(232,180,69,.17);pointer-events:none}
+.od-sheet-map-marker.circle{border-radius:50%}
+.od-sheet-map-marker.rect{border-radius:2px}
+.od-sheet-no-map{padding:18px;border:1px dashed #b9c3ce;border-radius:5px;color:#657282;font-size:9px}
+.od-sheet-radio{width:100%;border-collapse:collapse;background:#fff;color:#1c2938;font-size:8px}
+.od-sheet-radio th,.od-sheet-radio td{padding:8px 6px;border:1px solid #d5dbe2;text-align:left;overflow-wrap:anywhere}
+.od-sheet-radio th{background:#e5eaf0;color:#47586b;font:7px "DM Mono",monospace}
+@media(max-width:650px){.od-sheet-teams{grid-template-columns:1fr}.od-visual-sheet{padding:13px}.od-sheet-force{font-size:7px}.od-sheet-radio{font-size:7px}}
