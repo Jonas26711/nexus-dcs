@@ -1,0 +1,417 @@
+/* NEXUS DCS — OPERATIONS DASHBOARD / PHASE 1 */
+(() => {
+  const SHEETS = "nexusDcsMissionSheets";
+  const RADIOS = "nexusDcsFrequencies";
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+  const read = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+    catch { return fallback; }
+  };
+  const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+  let mission = null;
+  let mapUrl = null;
+  let activeSheet = null;
+
+  function notify(message) {
+    const toast = $("#toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(notify.timer);
+    notify.timer = setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  function go(view) {
+    const button = document.querySelector('[data-view="' + view + '"]');
+    if (button) button.click();
+  }
+
+  function mount(view) {
+    const root = $(".page-content");
+    if (!root) return;
+    if (view === "main") renderMain(root);
+    else if (view === "preflight") renderPreflight(root);
+    else if (view === "inflight") renderStage(root, "IN FLIGHT", "Live operation", "This area is reserved for live mission coordination. Flight tracking, live status and operational updates will be connected in a later phase.");
+    else if (view === "postflight") renderStage(root, "AFTER FLIGHT", "Debrief & review", "This area is reserved for post-flight reports, mission results, pilot feedback and debrief notes.");
+  }
+
+  function heading(kicker, title, subtitle, meta) {
+    return '<section class="page-heading"><div><div class="eyebrow">' + kicker + '</div><h1>' + title + '</h1><p>' + subtitle + '</p></div><div class="date-block"><span class="date-label">OPERATIONS WORKFLOW</span><strong>' + (meta || "NEXUS DCS") + '</strong></div></section>';
+  }
+
+  function renderMain(root) {
+    const missions = read("nexus-dcs-missions", []);
+    const latest = missions[0];
+    root.innerHTML = heading("0 / MAIN", "Operations dashboard", "Your central workspace for preparing, running and reviewing DCS missions.", "0 → 1 → 2 → 3") +
+      '<section class="od-main-hero"><div><span class="od-kicker">CURRENT OPERATION</span><h2>' + (latest ? esc(latest.name) : "No mission selected") + '</h2><p>' + (latest ? esc(latest.theatre) + " · " + esc(latest.filename) : "Start by importing a finished .miz mission in Before Flight.") + '</p><button class="primary-button" data-od-go="preflight">Open Before Flight →</button></div><div class="od-hero-mark">N<span>EXUS</span></div></section>' +
+      '<section class="od-stage-grid">' +
+      stageCard("0","MAIN","Workspace overview","Active mission and quick access","main","active") +
+      stageCard("1","BEFORE FLIGHT","Prepare the operation","Mission file, briefing, teams, map and radio plan","preflight","") +
+      stageCard("2","IN FLIGHT","Coordinate the mission","Live operation tools — later phase","inflight","later") +
+      stageCard("3","AFTER FLIGHT","Review the operation","Debrief and mission report — later phase","postflight","later") +
+      '</section><section class="od-note"><strong>Phase 1 focus</strong><span>Before Flight is being built first. The Discord bot is intentionally not connected yet; information sheets can be previewed, saved and exported locally.</span></section>';
+    root.querySelectorAll("[data-od-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.odGo)));
+  }
+
+  function stageCard(number, label, title, desc, target, status) {
+    return '<button class="od-stage-card ' + status + '" data-od-go="' + target + '"><span class="od-stage-number">' + number + '</span><span class="od-kicker">' + label + '</span><strong>' + title + '</strong><small>' + desc + '</small><span class="od-stage-arrow">↗</span></button>';
+  }
+
+  function renderStage(root, kicker, title, description) {
+    root.innerHTML = heading(kicker, title, description, "LATER PHASE") +
+      '<section class="od-placeholder"><span class="od-placeholder-number">' + (kicker === "IN FLIGHT" ? "02" : "03") + '</span><h2>' + title + '</h2><p>' + description + '</p><span class="od-status">NOT IMPLEMENTED YET</span></section>';
+  }
+
+  function categoryOf(group) {
+    const c = String(group.category || "").toLowerCase();
+    if (c.includes("helicopter")) return "Helicopters";
+    if (c.includes("plane")) return "Aircraft";
+    if (c.includes("ship")) return "Ships";
+    if (c.includes("static") && group.isBase) return "Bases";
+    if (c.includes("static")) return "Static objects";
+    if (c.includes("vehicle")) return "Ground units";
+    return "Other";
+  }
+
+  function groupsFor(side) {
+    return (mission?.groups || []).filter(g => String(g.coalition || "").toLowerCase() === side);
+  }
+
+  function groupStats(g) {
+    const units = g.units || [];
+    const human = units.filter(u => /client|player/i.test(String(u.skill || ""))).length;
+    return { human, ai: Math.max(0, units.length - human), total: units.length };
+  }
+
+  function sideTable(side) {
+    const groups = groupsFor(side);
+    const categories = ["Aircraft","Helicopters","Ships","Ground units","Bases","Static objects","Other"];
+    let html = '<div class="od-team-head ' + side + '">' + (side === "blue" ? "BLUE FORCE" : "RED FORCE") + '<span>' + groups.length + ' GROUPS</span></div>';
+    if (!groups.length) return html + '<p class="od-empty">No ' + side + ' groups detected in this mission.</p>';
+    categories.forEach(cat => {
+      const rows = groups.filter(g => categoryOf(g) === cat);
+      if (!rows.length) return;
+      html += '<div class="od-category"><h4>' + cat + '</h4>';
+      rows.forEach(g => {
+        const s = groupStats(g);
+        const key = encodeURIComponent(g.name + "|" + g.coalition);
+        const slots = read("nexusDcsCrewSlots", {});
+        const custom = slots[mission.filename]?.[key] || {};
+        html += '<article class="od-force-row"><div class="od-force-name"><strong>' + esc(g.name) + '</strong><small>' + esc(g.units.map(u => u.type).filter((v,i,a) => a.indexOf(v) === i).join(", ") || g.category) + '</small></div><div class="od-force-count"><b>' + s.total + '</b><small>UNITS</small></div><div class="od-force-count"><b>' + s.ai + '</b><small>AI</small></div><label class="od-slot-field">PILOT SLOTS<input type="number" min="0" max="40" data-crew="' + key + '" data-crew-key="pilot" value="' + (custom.pilot ?? s.human) + '"></label>' +
+        (categoryOf(g) === "Helicopters" ? '<label class="od-slot-field">COPILOT SLOTS<input type="number" min="0" max="40" data-crew="' + key + '" data-crew-key="copilot" value="' + (custom.copilot ?? 0) + '"></label>' : '') +
+        '<span class="od-ai-tag">' + (s.human ? "PLAYER SLOT(S) IN .MIZ" : "AI / NO PLAYER SLOT") + '</span></article>';
+      });
+      html += '</div>';
+    });
+    return html;
+  }
+
+  function mapSection() {
+    const saved = read(SHEETS, []).find(x => x.filename === mission.filename) || {};
+    const area = saved.mapArea || {shape:"circle",x:42,y:34,w:18,h:20};
+    const image = saved.mapImageFileId ? '<div class="od-map-canvas" id="odMapCanvas"><img id="odMapImage" alt="Uploaded mission theatre map"><div class="od-map-marker ' + esc(area.shape) + '" id="odMapMarker" style="left:' + area.x + '%;top:' + area.y + '%;width:' + area.w + '%;height:' + area.h + '%"></div></div>' : '<div class="od-map-empty"><strong>No theatre map image uploaded</strong><span>Upload a map image or screenshot of the DCS theatre. You can then mark the operation area.</span></div>';
+    return '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">03 / THEATRE MAP</span><h2>Mission area</h2></div><label class="ms-upload" for="odMapUpload">＋ Upload map image</label><input id="odMapUpload" type="file" accept="image/*" hidden></div>' + image +
+      '<div class="od-map-controls"><label>MARKER<select id="odMapShape"><option value="circle" ' + (area.shape === "circle" ? "selected" : "") + '>Circle</option><option value="rect" ' + (area.shape === "rect" ? "selected" : "") + '>Rectangle</option></select></label>' +
+      ['x','y','w','h'].map((k,i) => '<label>' + ["LEFT %","TOP %","WIDTH %","HEIGHT %"][i] + '<input id="odMap' + k.toUpperCase() + '" type="number" min="0" max="100" value="' + area[k] + '"></label>').join("") +
+      '</div><p class="od-help">Marker coordinates are percentages of the uploaded image. The image is stored in this browser File Cloud; it is not extracted automatically from the .miz.</p></section>';
+  }
+
+  function briefingSection(saved) {
+    const b = saved.briefingParts || {};
+    return '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">01 / BRIEFING GENERATOR</span><h2>Mission briefing</h2></div><span class="od-tag">EDITABLE</span></div>' +
+      '<div class="od-form-grid"><label>MISSION TITLE<input id="odTitle" maxlength="100" value="' + esc(saved.title || mission.name) + '"></label><label>MISSION DATE<input id="odDate" type="date" value="' + esc(saved.scheduledDate || "") + '"></label><label>BRIEFING / START TIME<input id="odTime" type="time" value="' + esc(saved.scheduledTime || mission.startTime || "") + '"></label><label>OPERATION AREA<input id="odArea" value="' + esc(saved.area || "") + '" placeholder="Area / grid / objective"></label></div>' +
+      '<div class="od-form-grid"><label>MISSION TYPE<input id="odType" value="' + esc(b.type || "") + '" placeholder="Training / Patrol / Operation"></label><label>MISSION LEAD<input id="odLead" value="' + esc(b.lead || "") + '" placeholder="Callsign"></label></div>' +
+      '<label class="od-wide-field">SITUATION<textarea id="odSituation" rows="2">' + esc(b.situation || "") + '</textarea></label><label class="od-wide-field">OBJECTIVE<textarea id="odObjective" rows="3">' + esc(b.objective || mission.briefing || "") + '</textarea></label><label class="od-wide-field">EXECUTION / NOTES<textarea id="odExecution" rows="2">' + esc(b.execution || "") + '</textarea></label>' +
+      '<div class="od-briefing-actions"><button class="ms-secondary" id="odGenerateBriefing">Generate briefing text</button><span>Generated text remains editable.</span></div><textarea class="od-generated-briefing" id="odBriefingText" rows="7">' + esc(saved.briefingText || "") + '</textarea></section>';
+  }
+
+  function radioSection() {
+    const groups = mission?.groups || [];
+    const all = read(RADIOS, {});
+    const data = all[mission.filename] || [];
+    const byKey = {};
+    data.forEach(r => byKey[r.groupKey] = r);
+    const sample = '<div class="od-radio-example"><strong>EXAMPLE</strong><span>BLUE FLIGHT 1</span><b>251.000 MHz · AM</b><span>TACAN 12X</span><small>Connected with: BLUE PACKAGE</small></div>';
+    const rows = groups.map(g => {
+      const key = encodeURIComponent(g.name + "|" + g.coalition);
+      const r = byKey[key] || {};
+      return '<article class="od-radio-row"><div class="od-radio-unit"><strong>' + esc(g.name) + '</strong><small>' + esc(g.coalition) + ' · ' + esc(categoryOf(g)) + '</small></div><label>CALLSIGN<input data-radio="' + key + '" data-radio-key="callsign" value="' + esc(r.callsign || g.name) + '"></label><label>FREQUENCY<input data-radio="' + key + '" data-radio-key="frequency" placeholder="251.000" value="' + esc(r.frequency || "") + '"></label><label>UNIT<select data-radio="' + key + '" data-radio-key="unit"><option ' + (r.unit !== "kHz" ? "selected" : "") + '>MHz</option><option ' + (r.unit === "kHz" ? "selected" : "") + '>kHz</option></select></label><label>MODE<select data-radio="' + key + '" data-radio-key="mode"><option ' + (r.mode !== "FM" ? "selected" : "") + '>AM</option><option ' + (r.mode === "FM" ? "selected" : "") + '>FM</option></select></label><label>TACAN<input data-radio="' + key + '" data-radio-key="tacan" placeholder="12X" value="' + esc(r.tacan || "") + '"></label><label>CONNECTED WITH<input data-radio="' + key + '" data-radio-key="connectedTo" placeholder="Flight / service" value="' + esc(r.connectedTo || "") + '"></label></article>';
+    }).join("");
+    return '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">04 / RADIO MANAGER</span><h2>Frequencies & TACAN</h2></div><span class="od-tag">PER GROUP</span></div>' + sample + (rows || '<p class="od-empty">No groups were found in this mission.</p>') + '<div class="od-panel-footer"><span>Settings are mission-specific and are embedded into the .miz as NEXUS metadata.</span><button class="primary-button" id="odSaveRadio">Save radio plan</button></div></section>';
+  }
+
+  function renderPreflight(root) {
+    const saved = read(SHEETS, []).find(x => x.filename === mission?.filename) || {};
+    const missions = read("nexus-dcs-missions", []);
+    root.innerHTML = heading("1 / BEFORE FLIGHT", "Pre-flight preparation", "Turn a finished DCS mission file into a complete operation information sheet.", "IMPORT → CONFIGURE → REVIEW") +
+      '<section class="od-import-panel"><div><span class="od-kicker">MISSION SOURCE</span><h2>Load a finished mission</h2><p>Choose a .miz file or open one from File Cloud.</p></div><div class="od-import-actions"><label class="ms-upload" for="odMissionFile">＋ Choose .miz</label><button class="ms-secondary" id="odOpenVault">Open File Cloud</button><input id="odMissionFile" type="file" accept=".miz" hidden></div><div id="odMissionStatus" class="od-import-status">' + (mission ? "Loaded: " + esc(mission.filename) : "No mission loaded yet.") + '</div></section>' +
+      (mission ? '<div class="od-mission-summary"><strong>' + esc(mission.name) + '</strong><span>' + esc(mission.theatre) + ' · ' + mission.groupCount + ' groups · ' + mission.unitCount + ' units</span></div>' : '<section class="od-panel od-no-mission"><h2>Start with a mission file</h2><p>Import a .miz mission to populate the team tables, aircraft, helicopters, ships, ground units and radio settings automatically.</p></section>') +
+      (mission ? '<div class="od-preflight-layout"><main class="od-preflight-main">' + briefingSection(saved) +
+        '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">02 / FORCE STRUCTURE</span><h2>Blue & red teams</h2></div><span class="od-tag">FROM .MIZ</span></div><div class="od-team-grid"><div>' + sideTable("blue") + '</div><div>' + sideTable("red") + '</div></div><p class="od-help">AI counts are estimated from DCS unit skill settings. Pilot slots are taken from Client/Player units; copilot slots can be adjusted manually. Multiplayer sign-up will be connected to Discord in a later phase.</p></section>' +
+        mapSection() + radioSection() +
+        '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">05 / INFORMATION SHEET</span><h2>Preview & save</h2></div><span class="od-tag">READY FOR DISCORD</span></div><div class="od-preview-actions"><button class="ms-secondary" id="odPreview">Preview information sheet</button><button class="ms-secondary" id="odCopy">Copy text</button><button class="ms-secondary" id="odExport">Export JSON</button><button class="primary-button" id="odSaveAll">Save information sheet →</button></div><pre id="odPreviewText" class="od-preview-text" hidden></pre><div class="od-save-status" id="odSaveStatus">Discord bot publishing and interactive pilot registration are not connected yet.</div></section>' +
+        '</main><aside class="od-preflight-side"><section class="od-panel"><span class="od-kicker">QUICK INFO</span><h2>Mission data</h2><div class="od-quick-stat"><span>THEATRE</span><b>' + esc(mission.theatre) + '</b></div><div class="od-quick-stat"><span>MISSION START</span><b>' + esc(mission.startTime) + '</b></div><div class="od-quick-stat"><span>GROUPS</span><b>' + mission.groupCount + '</b></div><div class="od-quick-stat"><span>UNITS</span><b>' + mission.unitCount + '</b></div></section><section class="od-panel"><span class="od-kicker">SAVED SHEETS</span><h2>Information library</h2><div id="odSavedSheets"></div></section></aside></div>' : '');
+    if (!mission) {
+      $("#odMissionFile", root).addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (file) loadMission(file);
+        e.target.value = "";
+      });
+      $("#odOpenVault", root).addEventListener("click", () => go("files"));
+      return;
+    }
+    bindPreflight(root);
+    loadMapImage(root, saved.mapImageFileId);
+    renderSavedSheets(root);
+  }
+
+  async function loadMission(file, fileId) {
+    const status = $("#odMissionStatus");
+    if (status) status.textContent = "Reading and analysing .miz file…";
+    try {
+      if (!window.NexusMissionControl?.importFile) throw new Error("Mission importer is unavailable.");
+      if (window.NexusFileCloud) {
+        const files = await window.NexusFileCloud.listFiles();
+        const existing = files.find(f => f.name === file.name);
+        if (fileId) fileId = fileId;
+        else if (existing) { fileId = existing.id; await window.NexusFileCloud.updateFile(existing.id, file); }
+        else { const rec = await window.NexusFileCloud.addFile(file); fileId = rec.id; }
+      }
+      mission = await window.NexusMissionControl.importFile(file);
+      mission.sourceFileId = fileId || null;
+      const all = read("nexus-dcs-missions", []);
+      const at = all.findIndex(m => m.filename === mission.filename);
+      if (at >= 0) all[at] = mission; else all.unshift(mission);
+      write("nexus-dcs-missions", all);
+      renderPreflight($(".page-content"));
+      notify("Mission imported and analysed.");
+    } catch (e) {
+      if (status) status.textContent = e.message || "Could not import mission.";
+      else notify(e.message || "Could not import mission.");
+    }
+  }
+
+  function crewData() {
+    const all = read("nexusDcsCrewSlots", {});
+    all[mission.filename] = all[mission.filename] || {};
+    document.querySelectorAll("[data-crew]").forEach(input => {
+      const key = input.dataset.crew;
+      all[mission.filename][key] = all[mission.filename][key] || {};
+      all[mission.filename][key][input.dataset.crewKey] = Math.max(0, Number(input.value || 0));
+    });
+    write("nexusDcsCrewSlots", all);
+    return all[mission.filename];
+  }
+
+  function collectRadio() {
+    const grouped = {};
+    document.querySelectorAll("[data-radio]").forEach(input => {
+      const key = input.dataset.radio;
+      grouped[key] = grouped[key] || {groupKey:key,groupName:decodeURIComponent(key).split("|")[0]};
+      grouped[key][input.dataset.radioKey] = input.value.trim();
+    });
+    return Object.values(grouped);
+  }
+
+  function collectSheet() {
+    const old = read(SHEETS, []).find(x => x.filename === mission.filename) || {};
+    const crew = crewData();
+    const area = {
+      shape: $("#odMapShape")?.value || "circle",
+      x: Number($("#odMapX")?.value || 42),
+      y: Number($("#odMapY")?.value || 34),
+      w: Number($("#odMapW")?.value || 18),
+      h: Number($("#odMapH")?.value || 20)
+    };
+    return {
+      id: old.id || String(Date.now()),
+      filename: mission.filename,
+      missionName: mission.name,
+      title: $("#odTitle")?.value.trim() || mission.name,
+      theatre: mission.theatre,
+      scheduledDate: $("#odDate")?.value || "",
+      scheduledTime: $("#odTime")?.value || mission.startTime,
+      area: $("#odArea")?.value.trim() || "",
+      briefingParts: {
+        type: $("#odType")?.value.trim() || "",
+        lead: $("#odLead")?.value.trim() || "",
+        situation: $("#odSituation")?.value.trim() || "",
+        objective: $("#odObjective")?.value.trim() || "",
+        execution: $("#odExecution")?.value.trim() || ""
+      },
+      briefingText: $("#odBriefingText")?.value || "",
+      crewSlots: crew,
+      frequencies: collectRadio(),
+      mapImageFileId: old.mapImageFileId || null,
+      mapArea: area,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function buildBriefing() {
+    const type = $("#odType").value.trim();
+    const lead = $("#odLead").value.trim();
+    const situation = $("#odSituation").value.trim();
+    const objective = $("#odObjective").value.trim();
+    const execution = $("#odExecution").value.trim();
+    const title = $("#odTitle").value.trim() || mission.name;
+    const date = $("#odDate").value;
+    const time = $("#odTime").value || mission.startTime;
+    return [title.toUpperCase(),type ? "Operation type: " + type : "",date ? "Date: " + date : "", "Mission start: " + time,lead ? "Mission lead: " + lead : "",situation ? "SITUATION\n" + situation : "",objective ? "OBJECTIVE\n" + objective : "",execution ? "EXECUTION / NOTES\n" + execution : ""].filter(Boolean).join("\n\n");
+  }
+
+  function buildInfoText(p) {
+    const lines = ["NEXUS DCS — MISSION INFORMATION","",p.title,p.theatre + " · " + (p.scheduledDate || mission.date),"MISSION TIME: " + (p.scheduledTime || mission.startTime),"", "MISSION BRIEFING",p.briefingText || "Briefing not written yet.","","BLUE FORCE","RED FORCE"];
+    ["blue","red"].forEach(side => {
+      lines.push("",side.toUpperCase() + " FORCE");
+      const gs = groupsFor(side);
+      ["Aircraft","Helicopters","Ships","Ground units","Bases","Static objects","Other"].forEach(cat => {
+        const rows = gs.filter(g => categoryOf(g) === cat);
+        if (!rows.length) return;
+        lines.push(cat.toUpperCase());
+        rows.forEach(g => {
+          const s = groupStats(g);
+          const key = encodeURIComponent(g.name + "|" + g.coalition);
+          const slots = p.crewSlots[key] || {};
+          lines.push("• " + g.name + " — " + g.units.length + " units · AI: " + s.ai + " · Pilot slots: " + (slots.pilot ?? s.human) + (cat === "Helicopters" ? " · Copilot slots: " + (slots.copilot ?? 0) : ""));
+        });
+      });
+    });
+    if (p.frequencies.length) {
+      lines.push("","RADIO PLAN");
+      p.frequencies.forEach(r => lines.push("• " + (r.callsign || r.groupName) + ": " + (r.frequency || "—") + " " + (r.unit || "MHz") + " " + (r.mode || "") + (r.tacan ? " · TACAN " + r.tacan : "") + (r.connectedTo ? " · " + r.connectedTo : "")));
+    }
+    lines.push("","Map area: " + (p.mapImageFileId ? "map image attached in local File Cloud; marker " + p.mapArea.shape : "No map image uploaded."));
+    return lines.join("\n");
+  }
+
+  async function saveAll() {
+    const p = collectSheet();
+    if (!p.briefingText.trim()) p.briefingText = buildBriefing();
+    const all = read(SHEETS, []);
+    const i = all.findIndex(x => x.filename === mission.filename);
+    if (i >= 0) all[i] = p; else all.push(p);
+    write(SHEETS, all);
+    const radios = read(RADIOS, {});
+    radios[mission.filename] = p.frequencies;
+    write(RADIOS, radios);
+    let embedded = false;
+    try {
+      embedded = await window.NexusFileCloud?.updateMissionMetadata(mission.filename, p.frequencies, p);
+    } catch (e) { console.warn("Could not embed NEXUS metadata.", e); }
+    $("#odSaveStatus").textContent = embedded ? "Saved in this browser and embedded into the .miz in File Cloud." : "Saved in this browser. Add or keep the .miz in File Cloud to embed metadata.";
+    renderSavedSheets($(".page-content"));
+    notify("Information sheet saved.");
+  }
+
+  function bindPreflight(root) {
+    $("#odMissionFile", root).addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (file) loadMission(file);
+      e.target.value = "";
+    });
+    $("#odOpenVault", root).addEventListener("click", () => go("files"));
+    $("#odGenerateBriefing", root).addEventListener("click", () => {
+      $("#odBriefingText").value = buildBriefing();
+      notify("Briefing text generated.");
+    });
+    $("#odSaveRadio", root).addEventListener("click", async () => {
+      const radios = read(RADIOS, {});
+      radios[mission.filename] = collectRadio();
+      write(RADIOS, radios);
+      const saved = read(SHEETS, []).find(x => x.filename === mission.filename) || {};
+      try {
+        const ok = await window.NexusFileCloud?.updateMissionMetadata(mission.filename, radios[mission.filename], saved);
+        notify(ok ? "Radio plan saved into the .miz file." : "Radio plan saved in this browser.");
+      } catch (e) { notify("Saved locally; embedding failed: " + e.message); }
+    });
+    $("#odSaveAll", root).addEventListener("click", saveAll);
+    $("#odPreview", root).addEventListener("click", () => {
+      const p = collectSheet();
+      if (!p.briefingText.trim()) p.briefingText = buildBriefing();
+      const preview = $("#odPreviewText");
+      preview.textContent = buildInfoText(p);
+      preview.hidden = false;
+      preview.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+    $("#odCopy", root).addEventListener("click", async () => {
+      const p = collectSheet();
+      if (!p.briefingText.trim()) p.briefingText = buildBriefing();
+      try { await navigator.clipboard.writeText(buildInfoText(p)); notify("Information sheet copied."); }
+      catch { $("#odPreviewText").textContent = buildInfoText(p); $("#odPreviewText").hidden = false; notify("Clipboard unavailable — use the preview text."); }
+    });
+    $("#odExport", root).addEventListener("click", () => {
+      const p = collectSheet();
+      if (!p.briefingText.trim()) p.briefingText = buildBriefing();
+      const blob = new Blob([JSON.stringify(p,null,2)],{type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href=url; a.download="nexus-information-sheet.json"; a.click(); URL.revokeObjectURL(url);
+    });
+    $("#odMapUpload", root).addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) { notify("Please choose an image file."); return; }
+      try {
+        const rec = await window.NexusFileCloud.addFile(file);
+        const all = read(SHEETS, []);
+        let p = all.find(x => x.filename === mission.filename);
+        if (!p) { p = {id:String(Date.now()),filename:mission.filename}; all.push(p); }
+        p.mapImageFileId = rec.id;
+        p.mapArea = collectSheet().mapArea;
+        write(SHEETS, all);
+        renderPreflight($(".page-content"));
+        notify("Map image added to File Cloud.");
+      } catch (err) { notify("Could not store map image: " + err.message); }
+    });
+    ["odMapShape","odMapX","odMapY","odMapW","odMapH"].forEach(id => {
+      const el = $("#" + id, root);
+      el?.addEventListener("input", updateMapMarker);
+    });
+    root.querySelectorAll("[data-crew]").forEach(input => input.addEventListener("change", crewData));
+    root.querySelectorAll("[data-radio]").forEach(input => input.addEventListener("change", () => {
+      const radios = read(RADIOS, {});
+      radios[mission.filename] = collectRadio();
+      write(RADIOS, radios);
+    }));
+  }
+
+  function updateMapMarker() {
+    const marker = $("#odMapMarker");
+    if (!marker) return;
+    marker.className = "od-map-marker " + ($("#odMapShape")?.value || "circle");
+    marker.style.left = ($("#odMapX")?.value || 0) + "%";
+    marker.style.top = ($("#odMapY")?.value || 0) + "%";
+    marker.style.width = ($("#odMapW")?.value || 10) + "%";
+    marker.style.height = ($("#odMapH")?.value || 10) + "%";
+  }
+
+  async function loadMapImage(root, fileId) {
+    if (!fileId || !window.NexusFileCloud) return;
+    try {
+      const rec = await window.NexusFileCloud.getFile(fileId);
+      if (!rec) return;
+      if (mapUrl) URL.revokeObjectURL(mapUrl);
+      mapUrl = URL.createObjectURL(rec.blob);
+      const img = $("#odMapImage", root);
+      if (img) img.src = mapUrl;
+    } catch (e) { console.warn("Map image could not be loaded.", e); }
+  }
+
+  function renderSavedSheets(root) {
+    const host = $("#odSavedSheets", root);
+    if (!host) return;
+    const rows = read(SHEETS, []).filter(x => x.filename !== mission.filename);
+    host.innerHTML = rows.length ? rows.slice(-5).reverse().map(x => '<div class="od-saved-row"><strong>' + esc(x.title || x.missionName || x.filename) + '</strong><small>' + esc(x.theatre || "") + ' · ' + esc(x.filename) + '</small></div>').join("") : '<p class="od-empty">No other saved information sheets.</p>';
+  }
+
+  window.addEventListener("nexus:file-selected", e => {
+    if (e.detail?.file && document.querySelector('[data-view="preflight"]')?.classList.contains("active")) {
+      loadMission(e.detail.file, e.detail.fileId);
+    }
+  });
+
+  window.NexusOperationsDashboard = { mount };
+})();
