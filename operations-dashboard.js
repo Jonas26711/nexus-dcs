@@ -187,6 +187,20 @@
       const at = all.findIndex(m => m.filename === mission.filename);
       if (at >= 0) all[at] = mission; else all.unshift(mission);
       write("nexus-dcs-missions", all);
+      if (mission.nexusSheet) {
+        const sheets = read(SHEETS, []);
+        const si = sheets.findIndex(x => x.filename === mission.filename);
+        const restored = {...(si >= 0 ? sheets[si] : {}), ...mission.nexusSheet, filename: mission.filename};
+        if (si >= 0) sheets[si] = restored; else sheets.push(restored);
+        write(SHEETS, sheets);
+      }
+      if (mission.nexusFrequencies?.length) {
+        const radioPlans = read(RADIOS, {});
+        if (!radioPlans[mission.filename]?.length) {
+          radioPlans[mission.filename] = mission.nexusFrequencies;
+          write(RADIOS, radioPlans);
+        }
+      }
       renderPreflight($(".page-content"));
       notify("Mission imported and analysed.");
     } catch (e) {
@@ -265,7 +279,7 @@
   }
 
   function buildInfoText(p) {
-    const lines = ["NEXUS DCS — MISSION INFORMATION","",p.title,p.theatre + " · " + (p.scheduledDate || mission.date),"MISSION TIME: " + (p.scheduledTime || mission.startTime),"", "MISSION BRIEFING",p.briefingText || "Briefing not written yet.","","BLUE FORCE","RED FORCE"];
+    const lines = ["NEXUS DCS — MISSION INFORMATION","",p.title,p.theatre + " · " + (p.scheduledDate || mission.date),"MISSION TIME: " + (p.scheduledTime || mission.startTime),"", "MISSION BRIEFING",p.briefingText || "Briefing not written yet."];
     ["blue","red"].forEach(side => {
       lines.push("",side.toUpperCase() + " FORCE");
       const gs = groupsFor(side);
