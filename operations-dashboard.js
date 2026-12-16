@@ -109,9 +109,10 @@
       '</article>'
     ).join("");
 
+    const missionOptions = missions.map(m => '<option value="' + esc(m.filename) + '" ' + (m.filename === selected.filename ? "selected" : "") + '>' + esc(m.name) + ' · ' + esc(m.theatre) + '</option>').join("");
     root.innerHTML = heading("2 / IN FLIGHT", "Live operation", "Coordinate the session, keep track of participants and record important updates.", selected.theatre + " · " + selected.name) +
       '<section class="od-live-overview">' +
-        '<div><span class="od-kicker">ACTIVE MISSION</span><h2>' + esc(selected.name) + '</h2><p>' + esc(selected.theatre) + ' · ' + esc(selected.filename) + '</p></div>' +
+        '<div><span class="od-kicker">ACTIVE MISSION</span><h2>' + esc(selected.name) + '</h2><p>' + esc(selected.theatre) + ' · ' + esc(selected.filename) + '</p><label class="od-live-mission-select">SELECT MISSION<select id="odInflightMission">' + missionOptions + '</select></label></div>' +
         '<div class="od-live-status ' + statusClass + '"><span class="od-live-dot"></span><strong>' + esc(state.status || "PLANNED") + '</strong></div>' +
       '</section>' +
       '<section class="od-live-stats">' +
@@ -135,6 +136,7 @@
         '<div class="od-panel-footer"><span>Roster and event log are local to this browser. Shared updates require the future NEXUS backend.</span><button class="primary-button" id="odSaveInflight">Save live operation</button></div>' +
       '</section>';
 
+    $("#odInflightMission",root)?.addEventListener("change", e => { write("nexusDcsActiveMission",e.target.value); renderInFlight(root); });
     function persist(nextState) {
       const latest = read(INFLIGHT_KEY, {});
       latest[selected.filename] = nextState;
@@ -361,6 +363,7 @@
         else { const rec = await window.NexusFileCloud.addFile(file); fileId = rec.id; }
       }
       mission = await window.NexusMissionControl.importFile(file);
+      write("nexusDcsActiveMission", mission.filename);
       mission.sourceFileId = fileId || null;
       const all = read("nexus-dcs-missions", []);
       const at = all.findIndex(m => m.filename === mission.filename);
