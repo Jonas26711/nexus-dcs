@@ -110,14 +110,37 @@
     return html;
   }
 
+  const THEATRE_MAPS = [
+    {match:["caucasus"],center:"42.2,43.5",zoom:6},
+    {match:["syria"],center:"34.8,37.5",zoom:6},
+    {match:["persian","gulf"],center:"26.5,54.2",zoom:6},
+    {match:["nevada","nttr"],center:"37.5,-116.5",zoom:7},
+    {match:["marianas"],center:"15.2,145.7",zoom:7},
+    {match:["normandy"],center:"49.2,0.2",zoom:7},
+    {match:["channel"],center:"50.5,0.0",zoom:7},
+    {match:["sinai"],center:"29.5,33.5",zoom:6},
+    {match:["afghanistan"],center:"33.5,66.5",zoom:5},
+    {match:["iraq"],center:"33.0,44.0",zoom:6},
+    {match:["southatlantic","south atlantic"],center:"-51.0,-59.0",zoom:5},
+    {match:["kola"],center:"68.5,30.0",zoom:5}
+  ];
+
+  function theatreMapUrl(theatre) {
+    const name = String(theatre || "").toLowerCase().replace(/[^a-z ]/g,"");
+    const config = THEATRE_MAPS.find(x => x.match.some(m => name.includes(m)));
+    if (!config) return "";
+    return "https://staticmap.openstreetmap.de/staticmap.php?center=" + encodeURIComponent(config.center) + "&zoom=" + config.zoom + "&size=1000x520&maptype=mapnik";
+  }
+
   function mapSection() {
     const saved = read(SHEETS, []).find(x => x.filename === mission.filename) || {};
     const area = saved.mapArea || {shape:"circle",x:42,y:34,w:18,h:20};
-    const image = saved.mapImageFileId ? '<div class="od-map-canvas" id="odMapCanvas"><img id="odMapImage" alt="Uploaded mission theatre map"><div class="od-map-marker ' + esc(area.shape) + '" id="odMapMarker" style="left:' + area.x + '%;top:' + area.y + '%;width:' + area.w + '%;height:' + area.h + '%"></div></div>' : '<div class="od-map-empty"><strong>No theatre map image uploaded</strong><span>Upload a map image or screenshot of the DCS theatre. You can then mark the operation area.</span></div>';
-    return '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">03 / THEATRE MAP</span><h2>Mission area</h2></div><label class="ms-upload" for="odMapUpload">＋ Upload map image</label><input id="odMapUpload" type="file" accept="image/*" hidden></div>' + image +
-      '<div class="od-map-controls"><label>MARKER<select id="odMapShape"><option value="circle" ' + (area.shape === "circle" ? "selected" : "") + '>Circle</option><option value="rect" ' + (area.shape === "rect" ? "selected" : "") + '>Rectangle</option></select></label>' +
+    const url = theatreMapUrl(mission.theatre);
+    const image = url ? '<div class="od-map-canvas" id="odMapCanvas"><img id="odMapImage" src="' + url + '" alt="' + esc(mission.theatre) + ' geographic map"><div class="od-map-marker ' + esc(area.shape) + '" id="odMapMarker" style="left:' + area.x + '%;top:' + area.y + '%;width:' + area.w + '%;height:' + area.h + '%"></div></div>' : '<div class="od-map-empty"><strong>No automatic map match</strong><span>The theatre name "' + esc(mission.theatre) + '" is not in the map catalogue yet.</span></div>';
+    return '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">03 / THEATRE MAP</span><h2>' + esc(mission.theatre) + '</h2><p class="od-panel-subtitle">Map is selected automatically from the .miz theatre.</p></div><span class="od-tag">AUTO MAP</span></div>' + image +
+      '<div class="od-map-controls"><label>AREA MARKER<select id="odMapShape"><option value="circle" ' + (area.shape === "circle" ? "selected" : "") + '>Circle</option><option value="rect" ' + (area.shape === "rect" ? "selected" : "") + '>Rectangle</option></select></label>' +
       ['x','y','w','h'].map((k,i) => '<label>' + ["LEFT %","TOP %","WIDTH %","HEIGHT %"][i] + '<input id="odMap' + k.toUpperCase() + '" type="number" min="0" max="100" value="' + area[k] + '"></label>').join("") +
-      '</div><p class="od-help">Marker coordinates are percentages of the uploaded image. The image is stored in this browser File Cloud; it is not extracted automatically from the .miz.</p></section>';
+      '</div><p class="od-help">The map is loaded automatically using the theatre name. Adjust the circle or rectangle to mark the operation area.</p></section>';
   }
 
   const BRIEFING_TYPES = [
@@ -133,7 +156,7 @@
     return '<section class="od-panel od-briefing-panel"><div class="od-panel-heading"><div><span class="od-kicker">01 / MISSION BRIEFING</span><h2>Briefing generator</h2><p class="od-panel-subtitle">Choose the mission type. NEXUS creates three drafts from the mission data.</p></div><span class="od-tag">3 PROPOSALS</span></div>' +
       '<div class="od-form-grid od-briefing-meta"><label>MISSION TITLE<input id="odTitle" maxlength="100" value="' + esc(saved.title || mission.name) + '"></label><label>MISSION DATE<input id="odDate" type="date" value="' + esc(saved.scheduledDate || "") + '"></label><label>MISSION START<input id="odTime" type="time" value="' + esc(saved.scheduledTime || mission.startTime || "") + '"></label><label>OPERATION AREA<input id="odArea" value="' + esc(saved.area || "") + '" placeholder="Area / location"></label></div>' +
       '<div class="od-generator-controls"><label>MISSION TYPE<select id="odType">' + options + '</select></label><label>MISSION LEAD<input id="odLead" value="' + esc(b.lead || "") + '" placeholder="Callsign (optional)"></label><button class="primary-button" id="odGenerateBriefing">Generate 3 proposals →</button></div>' +
-      '<div id="odBriefingChoices" class="od-briefing-choices">' + (saved.briefingOptions?.length ? renderBriefingChoices(saved.briefingOptions,saved.selectedProposal || 0) : '<div class="od-generator-empty">Select a mission type and generate three briefing proposals. You can choose one and edit it afterwards.</div>') + '</div>' +
+      '<div id="odBriefingChoices" class="od-briefing-choices" data-options="' + esc(JSON.stringify(saved.briefingOptions || [])) + '">' + (saved.briefingOptions?.length ? renderBriefingChoices(saved.briefingOptions,saved.selectedProposal || 0) : '<div class="od-generator-empty">Select a mission type and generate three briefing proposals. You can choose one and edit it afterwards.</div>') + '</div>' +
       '<label class="od-wide-field od-final-briefing-label">SELECTED BRIEFING · EDITABLE<textarea class="od-generated-briefing" id="odBriefingText" rows="8">' + esc(saved.briefingText || "") + '</textarea></label></section>';
   }
 
@@ -292,7 +315,9 @@
       selectedProposal: Number($("#odBriefingChoices .od-briefing-choice.selected button")?.dataset.briefChoice || 0),
       crewSlots: crew,
       frequencies: collectRadio(),
-      mapImageFileId: old.mapImageFileId || null,
+      mapImageFileId: null,
+      mapSource: "OpenStreetMap",
+      mapTheatre: mission.theatre,
       mapArea: area,
       updatedAt: new Date().toISOString()
     };
@@ -331,7 +356,7 @@
       lines.push("","RADIO PLAN");
       p.frequencies.forEach(r => lines.push("• " + (r.callsign || r.groupName) + ": " + (r.frequency || "—") + " " + (r.unit || "MHz") + " " + (r.mode || "") + (r.tacan ? " · TACAN " + r.tacan : "") + (r.connectedTo ? " · " + r.connectedTo : "")));
     }
-    lines.push("","Map area: " + (p.mapImageFileId ? "map image attached in local File Cloud; marker " + p.mapArea.shape : "No map image uploaded."));
+    lines.push("","Theatre map: " + (p.mapTheatre || mission.theatre) + " geographic reference · operation area marked with " + p.mapArea.shape + ".");
     return lines.join("\n");
   }
 
@@ -350,7 +375,7 @@
       }).join("");
       return '<section class="od-sheet-team ' + side + '"><h3>' + side.toUpperCase() + ' FORCE</h3>' + (blocks || '<p>No groups listed.</p>') + '</section>';
     }).join("");
-    const mapMarkup = p.mapImageFileId && mapUrl ? '<div class="od-sheet-map"><img src="' + mapUrl + '" alt="Mission theatre map"><span class="od-sheet-map-marker ' + esc(p.mapArea.shape) + '" style="left:' + p.mapArea.x + '%;top:' + p.mapArea.y + '%;width:' + p.mapArea.w + '%;height:' + p.mapArea.h + '%"></span></div>' : '<div class="od-sheet-no-map">No theatre map image attached.</div>';
+    const mapMarkup = mapUrl ? '<div class="od-sheet-map"><img src="' + mapUrl + '" alt="' + esc(p.mapTheatre || mission.theatre) + ' geographic map"><span class="od-sheet-map-marker ' + esc(p.mapArea.shape) + '" style="left:' + p.mapArea.x + '%;top:' + p.mapArea.y + '%;width:' + p.mapArea.w + '%;height:' + p.mapArea.h + '%"></span></div>' : '<div class="od-sheet-no-map">No automatic map available for this theatre.</div>';
     const radios = p.frequencies.length ? '<table class="od-sheet-radio"><thead><tr><th>CALLSIGN / GROUP</th><th>FREQUENCY</th><th>MODE</th><th>TACAN</th><th>CONNECTED WITH</th></tr></thead><tbody>' + p.frequencies.map(r=>'<tr><td>' + esc(r.callsign || r.groupName) + '</td><td>' + esc(r.frequency || "—") + ' ' + esc(r.unit || "MHz") + '</td><td>' + esc(r.mode || "—") + '</td><td>' + esc(r.tacan || "—") + '</td><td>' + esc(r.connectedTo || "—") + '</td></tr>').join("") + '</tbody></table>' : '<p class="od-sheet-no-map">No radio plan configured.</p>';
     host.innerHTML = '<div class="od-sheet-top"><span>NEXUS DCS · OPERATIONS</span><h2>' + esc(p.title) + '</h2><p>' + esc(p.theatre) + ' · ' + esc(p.scheduledDate || mission.date) + ' · ' + esc(p.scheduledTime || mission.startTime) + '</p><h3>MISSION BRIEFING</h3><p class="od-sheet-briefing">' + esc(p.briefingText || "Briefing not written yet.") + '</p></div><div class="od-sheet-teams">' + teams + '</div><h3 class="od-sheet-section-title">THEATRE / OPERATION AREA</h3>' + mapMarkup + '<h3 class="od-sheet-section-title">RADIO PLAN</h3>' + radios;
     host.hidden = false;
@@ -437,22 +462,6 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href=url; a.download="nexus-information-sheet.json"; a.click(); URL.revokeObjectURL(url);
     });
-    $("#odMapUpload", root).addEventListener("change", async e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (!file.type.startsWith("image/")) { notify("Please choose an image file."); return; }
-      try {
-        const rec = await window.NexusFileCloud.addFile(file);
-        const all = read(SHEETS, []);
-        let p = all.find(x => x.filename === mission.filename);
-        if (!p) { p = {id:String(Date.now()),filename:mission.filename}; all.push(p); }
-        p.mapImageFileId = rec.id;
-        p.mapArea = collectSheet().mapArea;
-        write(SHEETS, all);
-        renderPreflight($(".page-content"));
-        notify("Map image added to File Cloud.");
-      } catch (err) { notify("Could not store map image: " + err.message); }
-    });
     ["odMapShape","odMapX","odMapY","odMapW","odMapH"].forEach(id => {
       const el = $("#" + id, root);
       el?.addEventListener("input", updateMapMarker);
@@ -475,16 +484,10 @@
     marker.style.height = ($("#odMapH")?.value || 10) + "%";
   }
 
-  async function loadMapImage(root, fileId) {
-    if (!fileId || !window.NexusFileCloud) return;
-    try {
-      const rec = await window.NexusFileCloud.getFile(fileId);
-      if (!rec) return;
-      if (mapUrl) URL.revokeObjectURL(mapUrl);
-      mapUrl = URL.createObjectURL(rec.blob);
-      const img = $("#odMapImage", root);
-      if (img) img.src = mapUrl;
-    } catch (e) { console.warn("Map image could not be loaded.", e); }
+  function loadMapImage(root) {
+    mapUrl = theatreMapUrl(mission?.theatre);
+    const img = $("#odMapImage", root);
+    if (img && mapUrl) img.src = mapUrl;
   }
 
   function renderSavedSheets(root) {
