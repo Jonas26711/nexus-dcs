@@ -34,7 +34,7 @@
     if (!root) return;
     if (view === "main") renderMain(root);
     else if (view === "preflight") renderPreflight(root);
-    else if (view === "inflight") renderStage(root, "IN FLIGHT", "Live operation", "This area is reserved for live mission coordination. Flight tracking, live status and operational updates will be connected in a later phase.");
+    else if (view === "inflight") renderInFlight(root);
     else if (view === "postflight") renderStage(root, "AFTER FLIGHT", "Debrief & review", "This area is reserved for post-flight reports, mission results, pilot feedback and debrief notes.");
   }
 
@@ -50,7 +50,7 @@
       '<section class="od-stage-grid">' +
       stageCard("0","MAIN","Workspace overview","Active mission and quick access","main","active") +
       stageCard("1","BEFORE FLIGHT","Prepare the operation","Mission file, briefing, teams, map and radio plan","preflight","") +
-      stageCard("2","IN FLIGHT","Coordinate the mission","Live operation tools — later phase","inflight","later") +
+      stageCard("2","IN FLIGHT","Coordinate the mission","Mission status, pilot roster and event log","inflight","") +
       stageCard("3","AFTER FLIGHT","Review the operation","Debrief and mission report — later phase","postflight","later") +
       '</section><section class="od-note"><strong>Phase 1 focus</strong><span>Before Flight is being built first. The Discord bot is intentionally not connected yet; information sheets can be previewed, saved and exported locally.</span></section>';
     root.querySelectorAll("[data-od-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.odGo)));
@@ -58,6 +58,129 @@
 
   function stageCard(number, label, title, desc, target, status) {
     return '<button class="od-stage-card ' + status + '" data-od-go="' + target + '"><span class="od-stage-number">' + number + '</span><span class="od-kicker">' + label + '</span><strong>' + title + '</strong><small>' + desc + '</small><span class="od-stage-arrow">↗</span></button>';
+  }
+
+
+  const INFLIGHT_KEY = "nexusDcsInflight";
+
+  function renderInFlight(root) {
+    const missions = read("nexus-dcs-missions", []);
+    const selectedName = read("nexusDcsActiveMission", missions[0]?.filename || "");
+    const selected = missions.find(m => m.filename === selectedName) || missions[0] || null;
+    if (!selected) {
+      root.innerHTML = heading("2 / IN FLIGHT", "Live operation", "Coordinate the session and record updates during the mission.", "NO MISSION") +
+        '<section class="od-inflight-empty"><div class="od-placeholder-number">02</div><h2>No mission loaded</h2><p>Import a finished .miz file in Before Flight first. NEXUS will then use its mission groups to prepare the live roster.</p><button class="primary-button" id="odInflightGoPreflight">Open Before Flight →</button></section>';
+      $("#odInflightGoPreflight", root)?.addEventListener("click", () => go("preflight"));
+      return;
+    }
+
+    write("nexusDcsActiveMission", selected.filename);
+    const all = read(INFLIGHT_KEY, {});
+    const state = all[selected.filename] || {status:"PLANNED",startedAt:null,endedAt:null,participants:[],events:[]};
+    const defaults = [];
+    (selected.groups || []).forEach(g => {
+      const units = g.units || [];
+      const slots = read("nexusDcsCrewSlots", {})[selected.filename]?.[encodeURIComponent(g.name + "|" + g.coalition)] || {};
+      const count = Math.max(units.filter(u => /client|player/i.test(String(u.skill || ""))).length, Number(slots.pilot || 0));
+      for (let i=0;i<count;i++) defaults.push({
+        id: encodeURIComponent(g.name + "|" + g.coalition) + "-" + i,
+        group: g.name,
+        side: g.coalition || "unknown",
+        platform: units[0]?.type || g.category || "Unspecified",
+        callsign: g.name + (count > 1 ? " " + (i+1) : ""),
+        pilot: "",
+        status: "Standby"
+      });
+    });
+    const participants = state.participants?.length ? state.participants : defaults;
+    const eventRows = (state.events || []).slice().reverse().map(e =>
+      '<article class="od-event-row"><time>' + esc(e.time) + '</time><span>' + esc(e.message) + '</span></article>'
+    ).join("");
+    const statusClass = String(state.status || "PLANNED").toLowerCase();
+    const duration = state.startedAt ? Math.max(0, Math.floor(((state.endedAt || Date.now()) - state.startedAt) / 60000)) : 0;
+    const participantRows = participants.map((p,i) =>
+      '<article class="od-live-pilot" data-live-row="' + i + '">' +
+        '<div class="od-live-pilot-main"><strong>' + esc(p.callsign || p.group || "Pilot") + '</strong><small>' + esc(p.side) + ' · ' + esc(p.platform) + '</small></div>' +
+        '<label>PILOT<input data-live-field="pilot" value="' + esc(p.pilot || "") + '" placeholder="Pilot name"></label>' +
+        '<label>CALLSIGN<input data-live-field="callsign" value="' + esc(p.callsign || "") + '"></label>' +
+        '<label>STATUS<select data-live-field="status">' + ["Standby","Ready","Airborne","Landed","Disconnected"].map(v => '<option ' + ((p.status || "Standby") === v ? "selected" : "") + '>' + v + '</option>').join("") + '</select></label>' +
+        '<button class="od-remove-pilot" data-remove-pilot="' + i + '" title="Remove participant">×</button>' +
+      '</article>'
+    ).join("");
+
+    root.innerHTML = heading("2 / IN FLIGHT", "Live operation", "Coordinate the session, keep track of participants and record important updates.", selected.theatre + " · " + selected.name) +
+      '<section class="od-live-overview">' +
+        '<div><span class="od-kicker">ACTIVE MISSION</span><h2>' + esc(selected.name) + '</h2><p>' + esc(selected.theatre) + ' · ' + esc(selected.filename) + '</p></div>' +
+        '<div class="od-live-status ' + statusClass + '"><span class="od-live-dot"></span><strong>' + esc(state.status || "PLANNED") + '</strong></div>' +
+      '</section>' +
+      '<section class="od-live-stats">' +
+        '<article><span>PARTICIPANTS</span><b>' + participants.length + '</b></article>' +
+        '<article><span>AIRBORNE</span><b>' + participants.filter(p => p.status === "Airborne").length + '</b></article>' +
+        '<article><span>LANDED</span><b>' + participants.filter(p => p.status === "Landed").length + '</b></article>' +
+        '<article><span>ELAPSED</span><b>' + duration + ' min</b></article>' +
+      '</section>' +
+      '<div class="od-inflight-grid">' +
+        '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">01 / SESSION CONTROL</span><h2>Mission status</h2><p class="od-panel-subtitle">Start, pause or complete the session. Changes are saved in this browser.</p></div></div>' +
+          '<div class="od-session-actions"><button class="primary-button" id="odStartSession">' + (state.status === "LIVE" ? "Resume session" : "Start session") + '</button><button class="ms-secondary" id="odPauseSession">Pause</button><button class="ms-secondary" id="odCompleteSession">Complete</button></div>' +
+          '<div class="od-session-meta"><span>Started</span><b>' + esc(state.startedAt ? new Date(state.startedAt).toLocaleString() : "Not started") + '</b></div><div class="od-session-meta"><span>Completed</span><b>' + esc(state.endedAt ? new Date(state.endedAt).toLocaleString() : "—") + '</b></div>' +
+        '</section>' +
+        '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">02 / EVENT LOG</span><h2>Operation timeline</h2><p class="od-panel-subtitle">Record session notes and coordination updates.</p></div><span class="od-tag">' + (state.events || []).length + ' ENTRIES</span></div>' +
+          '<div class="od-event-compose"><input id="odEventText" maxlength="240" placeholder="Write a short update…"><button class="primary-button" id="odAddEvent">Add entry</button></div>' +
+          '<div class="od-event-list">' + (eventRows || '<p class="od-empty">No updates recorded yet.</p>') + '</div>' +
+        '</section>' +
+      '</div>' +
+      '<section class="od-panel od-live-roster"><div class="od-panel-heading"><div><span class="od-kicker">03 / PARTICIPANTS</span><h2>Pilot roster</h2><p class="od-panel-subtitle">Initial entries are created from player slots configured in Before Flight.</p></div><button class="ms-secondary" id="odAddPilot">＋ Add participant</button></div>' +
+        (participantRows || '<p class="od-empty">No player slots were detected. Add participants manually.</p>') +
+        '<div class="od-panel-footer"><span>Roster and event log are local to this browser. Shared updates require the future NEXUS backend.</span><button class="primary-button" id="odSaveInflight">Save live operation</button></div>' +
+      '</section>';
+
+    function persist(nextState) {
+      const latest = read(INFLIGHT_KEY, {});
+      latest[selected.filename] = nextState;
+      write(INFLIGHT_KEY, latest);
+    }
+    function collectParticipants() {
+      return Array.from(root.querySelectorAll("[data-live-row]")).map((row,i) => ({
+        ...(participants[i] || {}),
+        pilot: row.querySelector('[data-live-field="pilot"]')?.value.trim() || "",
+        callsign: row.querySelector('[data-live-field="callsign"]')?.value.trim() || "",
+        status: row.querySelector('[data-live-field="status"]')?.value || "Standby"
+      }));
+    }
+    root.querySelectorAll("[data-live-field]").forEach(el => el.addEventListener("change", () => {
+      state.participants = collectParticipants(); persist(state);
+    }));
+    root.querySelectorAll("[data-remove-pilot]").forEach(btn => btn.addEventListener("click", () => {
+      state.participants = collectParticipants().filter((_,i) => i !== Number(btn.dataset.removePilot));
+      persist(state); renderInFlight(root);
+    }));
+    $("#odSaveInflight",root)?.addEventListener("click", () => {
+      state.participants = collectParticipants(); persist(state); notify("Live operation saved in this browser.");
+    });
+    $("#odAddPilot",root)?.addEventListener("click", () => {
+      state.participants = collectParticipants();
+      state.participants.push({id:"manual-" + Date.now(),group:"Manual entry",side:"—",platform:"—",callsign:"New participant",pilot:"",status:"Standby"});
+      persist(state); renderInFlight(root);
+    });
+    $("#odAddEvent",root)?.addEventListener("click", () => {
+      const input = $("#odEventText",root), message = input?.value.trim();
+      if (!message) { notify("Enter an update first."); return; }
+      state.participants = collectParticipants();
+      state.events = state.events || [];
+      state.events.push({time:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),message});
+      persist(state); renderInFlight(root);
+    });
+    $("#odStartSession",root)?.addEventListener("click", () => {
+      state.participants = collectParticipants();
+      if (!state.startedAt) state.startedAt = Date.now();
+      state.endedAt = null; state.status = "LIVE"; persist(state); renderInFlight(root);
+    });
+    $("#odPauseSession",root)?.addEventListener("click", () => {
+      state.participants = collectParticipants(); state.status = "PAUSED"; persist(state); renderInFlight(root);
+    });
+    $("#odCompleteSession",root)?.addEventListener("click", () => {
+      state.participants = collectParticipants(); state.status = "COMPLETED"; state.endedAt = Date.now(); persist(state); renderInFlight(root);
+    });
   }
 
   function renderStage(root, kicker, title, description) {
