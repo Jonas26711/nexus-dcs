@@ -22,15 +22,17 @@
         </span>
       </a>
 
-      <div class="sidebar-label">WORKSPACE</div>
+      <div class="sidebar-label">OPERATIONS</div>
       <nav class="main-nav">
-        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
-        <button class="nav-item" data-view="missions"><span class="nav-icon">⌖</span> Missions <span class="nav-count">00</span></button>
-        <button class="nav-item" data-view="planner"><span class="nav-icon">⌁</span> Mission Planner</button>
-        <button class="nav-item" data-view="briefings"><span class="nav-icon">▤</span> Briefing Generator</button>
-        <button class="nav-item" data-view="radio"><span class="nav-icon">◉</span> Radio Manager</button>
+        <button class="nav-item active" data-view="main"><span class="nav-icon">▦</span> 0 · Main</button>
+        <button class="nav-item" data-view="preflight"><span class="nav-icon">⌖</span> 1 · Before Flight</button>
+        <button class="nav-item" data-view="inflight"><span class="nav-icon">◎</span> 2 · In Flight <span class="soon-dot"></span></button>
+        <button class="nav-item" data-view="postflight"><span class="nav-icon">▤</span> 3 · After Flight <span class="soon-dot"></span></button>
+      </nav>
+
+      <div class="sidebar-label secondary-label">WORKSPACE TOOLS</div>
+      <nav class="main-nav">
         <button class="nav-item" data-view="files"><span class="nav-icon">▧</span> File Cloud</button>
-        <button class="nav-item" data-view="flightmap"><span class="nav-icon">◎</span> Flight Map <span class="soon-dot"></span></button>
       </nav>
 
       <div class="sidebar-label secondary-label">MANAGEMENT</div>
@@ -251,6 +253,7 @@
   <script src="mission-planner.js"></script>
   <script src="radio-manager.js"></script>
   <script src="file-cloud.js"></script>
+  <script src="operations-dashboard.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
