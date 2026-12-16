@@ -1846,3 +1846,6 @@ button {
 
 .od-map-upload-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
 .od-map-upload-row>span{color:var(--muted);font-size:9px;line-height:1.5}
+
+.od-live-mission-select{display:flex;max-width:430px;flex-direction:column;gap:5px;margin-top:12px;color:var(--muted);font:7px "DM Mono",monospace}
+.od-live-mission-select select{width:100%;padding:8px 9px;border:1px solid var(--border);border-radius:5px;background:var(--input,#11161e);color:var(--text);font:10px "DM Sans",sans-serif}
