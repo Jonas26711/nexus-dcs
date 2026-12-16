@@ -1849,3 +1849,36 @@ button {
 
 .od-live-mission-select{display:flex;max-width:430px;flex-direction:column;gap:5px;margin-top:12px;color:var(--muted);font:7px "DM Mono",monospace}
 .od-live-mission-select select{width:100%;padding:8px 9px;border:1px solid var(--border);border-radius:5px;background:var(--input,#11161e);color:var(--text);font:10px "DM Sans",sans-serif}
+
+
+/* =========================================
+   IN FLIGHT — MAP-FIRST LIVE OPERATIONS UI
+========================================= */
+.od-live-map-panel{margin-bottom:14px}
+.od-live-map-wrap{position:relative;overflow:hidden;min-height:300px;max-height:620px;aspect-ratio:16/9;border:1px solid var(--border);border-radius:7px;background:#111923}
+.od-live-map-wrap>img{display:block;width:100%;height:100%;min-height:300px;max-height:620px;object-fit:cover}
+.od-live-map-overlay{position:absolute;inset:0;pointer-events:none}
+.od-live-map-marker{position:absolute;display:grid;place-items:center;width:27px;height:27px;padding:0;transform:translate(-50%,-50%);border:2px solid #e8edf5;border-radius:50%;color:#fff;font:9px "DM Mono",monospace;box-shadow:0 2px 10px #0009;pointer-events:auto;cursor:pointer}
+.od-live-map-marker.blue{background:#286fc2}.od-live-map-marker.red{background:#bd4545}
+.od-live-map-marker:hover{z-index:3;transform:translate(-50%,-50%) scale(1.2)}
+.od-live-map-noimage{display:grid;place-items:center;min-height:300px;color:var(--muted);font-size:11px}
+.od-live-map-legend{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:9px}
+.od-live-map-legend span{display:inline-flex;align-items:center;gap:7px}
+.od-team-dot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:#286fc2}
+.od-team-dot.red{background:#bd4545}
+.od-flight-pilot{display:grid;grid-template-columns:minmax(150px,1.1fr) repeat(4,minmax(100px,.7fr));gap:10px;padding:14px 0;border-top:1px solid var(--border);transition:background .2s}
+.od-flight-pilot.focused{background:rgba(95,130,170,.12)}
+.od-flight-pilot-title{display:flex;align-items:center;gap:9px;min-width:0}
+.od-flight-pilot-title strong{display:block;color:var(--text);font-size:10px;font-weight:600;overflow-wrap:anywhere}
+.od-flight-pilot-title small{display:block;margin-top:4px;color:var(--muted);font-size:8px;overflow-wrap:anywhere}
+.od-flight-pilot label{display:flex;min-width:0;flex-direction:column;gap:5px;color:var(--muted);font:7px "DM Mono",monospace}
+.od-flight-pilot input,.od-flight-pilot select{width:100%;min-width:0;padding:8px 7px;border:1px solid var(--border);border-radius:5px;background:var(--input,#11161e);color:var(--text);font:9px "DM Sans",sans-serif}
+.od-flight-stat-fields{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.od-flight-position{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding-top:3px}
+.od-flight-position>span{margin-right:auto;color:var(--subtle);font:7px "DM Mono",monospace}
+.od-flight-position label{display:flex;align-items:center;gap:5px}
+.od-flight-position input{width:65px}
+.od-flight-position .od-remove-pilot{flex:none}
+.od-live-session-panel{margin-bottom:20px}
+@media(max-width:850px){.od-flight-pilot{grid-template-columns:repeat(2,minmax(0,1fr))}.od-flight-pilot-title{grid-column:1/-1}.od-flight-stat-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.od-live-map-wrap{aspect-ratio:4/3;min-height:230px}.od-live-map-wrap>img{min-height:230px}.od-flight-pilot{grid-template-columns:1fr 1fr}.od-flight-stat-fields{grid-template-columns:1fr 1fr}.od-flight-position{flex-wrap:wrap}.od-flight-position>span{width:100%}.od-live-map-legend{gap:9px}}
