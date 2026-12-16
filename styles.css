@@ -1882,3 +1882,5 @@ button {
 .od-live-session-panel{margin-bottom:20px}
 @media(max-width:850px){.od-flight-pilot{grid-template-columns:repeat(2,minmax(0,1fr))}.od-flight-pilot-title{grid-column:1/-1}.od-flight-stat-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.od-live-map-wrap{aspect-ratio:4/3;min-height:230px}.od-live-map-wrap>img{min-height:230px}.od-flight-pilot{grid-template-columns:1fr 1fr}.od-flight-stat-fields{grid-template-columns:1fr 1fr}.od-flight-position{flex-wrap:wrap}.od-flight-position>span{width:100%}.od-live-map-legend{gap:9px}}
+
+.od-live-map-wrap>.od-live-map-noimage{position:absolute;inset:0;display:grid;place-items:center;min-height:0;background:#111923}.od-live-map-wrap>.od-live-map-noimage[hidden],.od-live-map-wrap>img.map-unavailable{display:none!important}
