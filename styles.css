@@ -1756,3 +1756,49 @@ button {
 .od-sheet-radio th,.od-sheet-radio td{padding:8px 6px;border:1px solid #d5dbe2;text-align:left;overflow-wrap:anywhere}
 .od-sheet-radio th{background:#e5eaf0;color:#47586b;font:7px "DM Mono",monospace}
 @media(max-width:650px){.od-sheet-teams{grid-template-columns:1fr}.od-visual-sheet{padding:13px}.od-sheet-force{font-size:7px}.od-sheet-radio{font-size:7px}}
+
+
+/* =========================================
+   PHASE 1 REFINEMENT — CLEARER WORKFLOW
+========================================= */
+.od-preflight-layout{display:flex;flex-direction:column;gap:14px}
+.od-preflight-side{position:static;order:-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.od-preflight-side .od-panel{padding:14px 17px}
+.od-preflight-side .od-panel h2{margin:4px 0 8px;font-size:13px}
+.od-preflight-side .od-quick-stat{padding:7px 0}
+.od-preflight-side .od-saved-row{padding:8px 0}
+.od-preflight-main{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.od-panel{padding:17px 19px}
+.od-panel-heading{margin-bottom:13px}
+.od-panel-subtitle{margin:5px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+.od-briefing-panel{border-color:#3a4b60;background:linear-gradient(145deg,#1a222d,#171c24 65%)}
+.od-briefing-meta{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.od-generator-controls{display:grid;grid-template-columns:minmax(170px,.8fr) minmax(170px,.8fr) auto;gap:10px;align-items:end;margin:12px 0 14px;padding:12px;border:1px solid var(--border);border-radius:6px;background:rgba(0,0,0,.12)}
+.od-generator-controls label{display:flex;min-width:0;flex-direction:column;gap:6px;color:var(--muted);font:8px "DM Mono",monospace;letter-spacing:.6px}
+.od-generator-controls input,.od-generator-controls select{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--border);border-radius:5px;background:var(--input,#11161e);color:var(--text);font:11px "DM Sans",sans-serif;letter-spacing:0}
+.od-generator-controls .primary-button{white-space:nowrap;min-height:36px}
+.od-briefing-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.od-generator-empty{grid-column:1/-1;padding:16px;border:1px dashed var(--border);border-radius:5px;color:var(--muted);font-size:10px;line-height:1.6}
+.od-briefing-choice{display:flex;min-width:0;flex-direction:column;gap:10px;padding:13px;border:1px solid var(--border);border-radius:6px;background:rgba(10,14,20,.35)}
+.od-briefing-choice.selected{border-color:#6e8caf;background:rgba(68,102,142,.13);box-shadow:inset 0 0 0 1px rgba(110,140,175,.12)}
+.od-choice-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.od-choice-top b{display:block;color:var(--text);font-size:11px;font-weight:600}
+.od-choice-top small{display:block;margin-top:4px;color:var(--muted);font-size:8px}
+.od-choice-top>span{flex:none;color:var(--subtle);font:7px "DM Mono",monospace;letter-spacing:.5px}
+.od-briefing-choice p{flex:1;margin:0;color:var(--muted);font-size:9px;line-height:1.65;white-space:pre-wrap}
+.od-briefing-choice button{align-self:flex-start;min-height:30px;padding:7px 10px;font-size:9px}
+.od-final-briefing-label{margin:14px 0 0}
+.od-generated-briefing{min-height:155px}
+.od-team-grid{gap:10px}
+.od-team-head{padding:9px 11px}
+.od-force-row{grid-template-columns:minmax(0,1.5fr) 40px 40px minmax(75px,.8fr);gap:6px;padding:8px 0}
+.od-category{margin-top:11px}
+.od-map-canvas{background:#121820}
+.od-map-canvas img{width:100%;max-height:420px;object-fit:cover}
+.od-map-controls{grid-template-columns:1.1fr repeat(4,minmax(0,.7fr));max-width:760px}
+.od-radio-row{grid-template-columns:minmax(150px,1.3fr) repeat(5,minmax(75px,.8fr));gap:7px;padding:9px 0}
+.od-radio-example{padding:9px 11px}
+.od-preview-actions{gap:7px}
+.od-preview-actions button{min-height:34px}
+@media(max-width:1000px){.od-briefing-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.od-briefing-choices{grid-template-columns:1fr}.od-generator-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.od-generator-controls .primary-button{grid-column:1/-1}.od-radio-row{grid-template-columns:repeat(3,minmax(0,1fr))}.od-radio-unit{grid-column:1/-1}}
+@media(max-width:650px){.od-preflight-side{grid-template-columns:1fr}.od-briefing-meta{grid-template-columns:1fr}.od-generator-controls{grid-template-columns:1fr}.od-generator-controls .primary-button{grid-column:auto;width:100%}.od-panel{padding:13px}.od-map-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.od-radio-row{grid-template-columns:repeat(2,minmax(0,1fr))}.od-radio-unit{grid-column:1/-1}.od-briefing-choice button{width:100%}}
