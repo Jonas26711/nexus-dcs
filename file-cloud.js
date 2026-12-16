@@ -15,7 +15,17 @@ async function updateMissionMetadata(filename,frequencies,sheet){
  if(!rec)return false;
  const zip=await JSZip.loadAsync(rec.blob);
  zip.file("NEXUS/frequencies.json",JSON.stringify(frequencies||[],null,2));
- if(sheet)zip.file("NEXUS/mission-sheet.json",JSON.stringify(sheet,null,2));
+ let sheetData=sheet?{...sheet}:null;
+ if(sheetData?.mapImageFileId){
+   const mapRec=await getFile(sheetData.mapImageFileId);
+   if(mapRec?.blob){
+     const ext=(mapRec.name.match(/\.[a-z0-9]+$/i)||[".png"])[0].toLowerCase();
+     const path="NEXUS/theatre-map"+ext;
+     zip.file(path,mapRec.blob);
+     sheetData.mapImagePath=path;
+   }
+ }
+ if(sheetData)zip.file("NEXUS/mission-sheet.json",JSON.stringify(sheetData,null,2));
  const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE"});
  await updateFile(rec.id,blob);return true;
 }
