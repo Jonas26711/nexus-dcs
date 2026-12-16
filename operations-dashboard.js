@@ -323,15 +323,9 @@
   }
 
   function buildBriefing() {
-    const type = $("#odType").value.trim();
-    const lead = $("#odLead").value.trim();
-    const situation = $("#odSituation").value.trim();
-    const objective = $("#odObjective").value.trim();
-    const execution = $("#odExecution").value.trim();
-    const title = $("#odTitle").value.trim() || mission.name;
-    const date = $("#odDate").value;
-    const time = $("#odTime").value || mission.startTime;
-    return [title.toUpperCase(),type ? "Operation type: " + type : "",date ? "Date: " + date : "", "Mission start: " + time,lead ? "Mission lead: " + lead : "",situation ? "SITUATION\n" + situation : "",objective ? "OBJECTIVE\n" + objective : "",execution ? "EXECUTION / NOTES\n" + execution : ""].filter(Boolean).join("\n\n");
+    const options = createBriefingOptionsSafe();
+    const selected = Number($("#odBriefingChoices .od-briefing-choice.selected button")?.dataset.briefChoice || 0);
+    return options[selected]?.text || $("#odBriefingText")?.value || "";
   }
 
   function buildInfoText(p) {
