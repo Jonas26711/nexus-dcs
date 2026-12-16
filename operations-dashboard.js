@@ -144,9 +144,8 @@
   }
 
   const BRIEFING_TYPES = [
-    ["training","Training exercise"],["patrol","Patrol"],["recon","Reconnaissance"],["escort","Escort"],
-    ["transport","Transport / logistics"],["rescue","Search & rescue"],["air-defence","Air defence exercise"],
-    ["strike","Strike mission"],["cas","Close air support"],["naval","Naval operation"],["custom","Custom mission"]
+    ["training","Training exercise"],["formation","Formation / navigation"],["patrol","Patrol"],["recon","Reconnaissance"],["escort","Escort"],
+    ["transport","Transport / logistics"],["rescue","Search & rescue"],["naval","Naval familiarisation"],["custom","Custom mission"]
   ];
 
   function briefingSection(saved) {
