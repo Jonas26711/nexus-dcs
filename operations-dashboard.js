@@ -13,6 +13,7 @@
   const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
   let mission = null;
   let mapUrl = null;
+  let mapIsCustom = false;
   let activeSheet = null;
 
   function notify(message) {
@@ -263,7 +264,7 @@
     return '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">03 / THEATRE MAP</span><h2>' + esc(mission.theatre) + '</h2><p class="od-panel-subtitle">Map is selected automatically from the .miz theatre.</p></div><span class="od-tag">AUTO MAP</span></div>' + image +
       '<div class="od-map-controls"><label>AREA MARKER<select id="odMapShape"><option value="circle" ' + (area.shape === "circle" ? "selected" : "") + '>Circle</option><option value="rect" ' + (area.shape === "rect" ? "selected" : "") + '>Rectangle</option></select></label>' +
       ['x','y','w','h'].map((k,i) => '<label>' + ["LEFT %","TOP %","WIDTH %","HEIGHT %"][i] + '<input id="odMap' + k.toUpperCase() + '" type="number" min="0" max="100" value="' + area[k] + '"></label>').join("") +
-      '</div><p class="od-help">Automatically selected geographic reference map · © OpenStreetMap contributors. Adjust the circle or rectangle to mark the operation area. This is not the original DCS terrain texture.</p></section>';
+      '</div><div class="od-map-upload-row"><label class="ms-upload" for="odMapFile">＋ Upload your own map image</label><input id="odMapFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><span>Optional: your image is saved locally for this theatre and used automatically next time.</span></div><p class="od-help">Theatre image is selected automatically. Default map: © OpenStreetMap contributors. An uploaded image replaces the default for this theatre in this browser.</p></section>';
   }
 
   const BRIEFING_TYPES = [
@@ -438,7 +439,7 @@
       crewSlots: crew,
       frequencies: collectRadio(),
       mapImageFileId: null,
-      mapSource: "OpenStreetMap",
+      mapSource: mapIsCustom ? "User-provided map image" : "OpenStreetMap",
       mapTheatre: mission.theatre,
       mapArea: area,
       updatedAt: new Date().toISOString()
@@ -606,10 +607,60 @@
     marker.style.height = ($("#odMapH")?.value || 10) + "%";
   }
 
-  function loadMapImage(root) {
-    mapUrl = theatreMapUrl(mission?.theatre);
+  function openMapDatabase() {
+    return new Promise((resolve,reject) => {
+      const request = indexedDB.open("nexusDcsMapImages",1);
+      request.onupgradeneeded = () => request.result.createObjectStore("maps");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function getSavedMap(theatre) {
+    try {
+      const db = await openMapDatabase();
+      return await new Promise((resolve,reject) => {
+        const request = db.transaction("maps","readonly").objectStore("maps").get(theatre);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+    } catch { return null; }
+  }
+
+  async function saveTheatreMap(theatre,file) {
+    const db = await openMapDatabase();
+    await new Promise((resolve,reject) => {
+      const tx = db.transaction("maps","readwrite");
+      tx.objectStore("maps").put(file,theatre);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function loadMapImage(root) {
     const img = $("#odMapImage", root);
+    mapUrl = theatreMapUrl(mission?.theatre);
+    mapIsCustom = false;
+    const custom = await getSavedMap(mission?.theatre || "");
+    if (custom) { mapUrl = URL.createObjectURL(custom); mapIsCustom = true; }
     if (img && mapUrl) img.src = mapUrl;
+    const input = $("#odMapFile",root);
+    input?.addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!["image/png","image/jpeg","image/webp"].includes(file.type)) { notify("Please choose a PNG, JPG or WebP image."); return; }
+      if (file.size > 12 * 1024 * 1024) { notify("Map images must be smaller than 12 MB."); return; }
+      try {
+        await saveTheatreMap(mission.theatre,file);
+        if (mapUrl && mapUrl.startsWith("blob:")) URL.revokeObjectURL(mapUrl);
+        mapUrl = URL.createObjectURL(file);
+        mapIsCustom = true;
+        const target = $("#odMapImage",root);
+        if (target) target.src = mapUrl;
+        notify("Map image saved for " + mission.theatre + ".");
+      } catch (error) { notify("Could not save map image: " + error.message); }
+      e.target.value = "";
+    });
   }
 
   function renderSavedSheets(root) {
