@@ -700,6 +700,16 @@
     const sheetEntry = archive.file("NEXUS/mission-sheet.json");
     mission.nexusFrequencies = frequencyEntry ? JSON.parse(await frequencyEntry.async("string")) : [];
     mission.nexusSheet = sheetEntry ? JSON.parse(await sheetEntry.async("string")) : null;
+    if (mission.nexusSheet?.mapImagePath && window.NexusFileCloud) {
+      const mapEntry = archive.file(mission.nexusSheet.mapImagePath);
+      if (mapEntry) {
+        const mapBlob = await mapEntry.async("blob");
+        const ext = (mission.nexusSheet.mapImagePath.match(/\.[a-z0-9]+$/i) || [".png"])[0];
+        const mapFile = new File([mapBlob], "Map_" + file.name.replace(/\.miz$/i, "") + ext, {type: mapBlob.type || "image/png"});
+        const savedMap = await window.NexusFileCloud.addFile(mapFile);
+        mission.nexusSheet.mapImageFileId = savedMap.id;
+      }
+    }
     loadMissions();
     state.missions = state.missions.filter(item => item.filename !== file.name);
     state.missions.unshift(mission);
