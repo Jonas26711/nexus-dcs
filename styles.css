@@ -1625,3 +1625,106 @@ button {
 
 /* MAP / PAYLOAD / RADIO / FILE VAULT ADDITIONS */
 .ms-import-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ms-map-wrap{border:1px solid var(--border);border-radius:7px;overflow:hidden;background:#111923}.ms-map-wrap svg{display:block;width:100%;height:auto;max-height:360px}.ms-map-legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 12px;color:var(--muted);font-size:9px}.ms-map-legend span{display:flex;align-items:center;gap:5px}.ms-map-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}.ms-map-caption{display:block;padding:0 12px 11px;color:var(--subtle);font-size:9px}.ms-map-empty{padding:24px;border:1px dashed var(--border);border-radius:6px;color:var(--muted);font-size:10px}.ms-payload-list{display:grid;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}.ms-payload-list>div{display:flex;justify-content:space-between;gap:12px;color:var(--text);font-size:9px}.ms-payload-list small{color:var(--muted);text-align:right}.fc-notice{display:flex;flex-direction:column;gap:5px;padding:14px 17px;margin-bottom:16px;border:1px solid var(--border);border-radius:7px;background:var(--surface)}.fc-notice strong{font-size:11px;color:var(--text)}.fc-notice span{font-size:10px;line-height:1.6;color:var(--muted)}.fc-upload{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:16px}.fc-upload h2{margin:5px 0}.fc-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid var(--border)}.fc-row:first-child{border-top:0}.fc-file-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border:1px solid var(--border);border-radius:6px;color:var(--accent);font:9px "DM Mono",monospace}.fc-file-info{flex:1;min-width:0}.fc-file-info strong{display:block;color:var(--text);font-size:11px;overflow-wrap:anywhere}.fc-file-info small{display:block;margin-top:4px;color:var(--muted);font-size:9px}.fc-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rm-select{width:100%;padding:11px;border:1px solid var(--border);border-radius:5px;background:var(--input,#11161e);color:var(--text);font:11px "DM Sans",sans-serif}.rm-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}.rm-row{display:grid;grid-template-columns:1.1fr 1fr .65fr .65fr 1.2fr 28px;gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--border)}.rm-row label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font:8px "DM Mono",monospace}.rm-row input,.rm-row select{width:100%;min-width:0;padding:9px 7px;border:1px solid var(--border);border-radius:4px;background:var(--input,#11161e);color:var(--text);font:10px "DM Sans",sans-serif}.rm-row .ms-icon{margin-bottom:1px}@media(max-width:850px){.rm-row{grid-template-columns:repeat(2,minmax(0,1fr))}.rm-row .ms-icon{grid-column:2;justify-self:end}.fc-row{align-items:flex-start;flex-wrap:wrap}.fc-actions{width:100%;padding-left:55px}}@media(max-width:620px){.fc-upload{align-items:flex-start;flex-direction:column}.ms-import-actions{align-items:flex-start;flex-direction:column}.ms-payload-list>div{flex-direction:column;gap:3px}.ms-payload-list small{text-align:left}.rm-toolbar{align-items:flex-start;flex-direction:column}}
+
+
+/* =========================================
+   NEXUS DCS — OPERATIONS DASHBOARD PHASE 1
+========================================= */
+.od-main-hero{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:30px;margin-bottom:20px;border:1px solid var(--border);border-radius:9px;background:linear-gradient(115deg,#1b2634,#171c24 70%);overflow:hidden}
+.od-main-hero h2{margin:9px 0;color:var(--text);font-size:25px;font-weight:500}
+.od-main-hero p{margin:0 0 18px;color:var(--muted);font-size:12px}
+.od-kicker{display:block;color:var(--subtle);font:9px "DM Mono",monospace;letter-spacing:1px}
+.od-hero-mark{display:grid;place-items:center;width:120px;height:120px;flex:none;border:1px solid #52647a;border-radius:50%;color:#dbe4ef;font:32px "DM Mono",monospace;box-shadow:0 0 0 13px rgba(125,151,180,.05),0 0 0 27px rgba(125,151,180,.035)}
+.od-hero-mark span{font-size:9px;letter-spacing:2px;color:var(--muted)}
+.od-stage-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.od-stage-card{position:relative;display:flex;min-height:190px;flex-direction:column;align-items:flex-start;gap:10px;padding:19px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
+.od-stage-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.od-stage-number{color:var(--subtle);font:24px "DM Mono",monospace}
+.od-stage-card strong{font-size:14px;font-weight:500}
+.od-stage-card small{max-width:230px;color:var(--muted);font-size:10px;line-height:1.55}
+.od-stage-arrow{position:absolute;right:17px;top:17px;color:var(--muted)}
+.od-stage-card.active{border-color:#526c8d;background:#1a2532}
+.od-stage-card.later{opacity:.7}
+.od-note,.od-import-panel,.od-mission-summary{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 18px;margin-top:17px;border:1px solid var(--border);border-radius:7px;background:var(--surface)}
+.od-note strong{color:var(--text);font-size:11px;white-space:nowrap}
+.od-note span{color:var(--muted);font-size:10px;line-height:1.6}
+.od-placeholder{position:relative;min-height:270px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:35px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.od-placeholder-number{color:var(--subtle);font:48px "DM Mono",monospace}
+.od-placeholder h2{margin:10px 0;color:var(--text);font-size:21px;font-weight:500}
+.od-placeholder p{max-width:560px;color:var(--muted);font-size:12px;line-height:1.7}
+.od-status,.od-tag{padding:5px 8px;border:1px solid var(--border);border-radius:4px;color:var(--subtle);font:8px "DM Mono",monospace;letter-spacing:.7px}
+.od-import-panel{flex-wrap:wrap;margin:0 0 15px}
+.od-import-panel h2,.od-panel h2{margin:6px 0;color:var(--text);font-size:16px;font-weight:500}
+.od-import-panel p{margin:5px 0 0;color:var(--muted);font-size:10px}
+.od-import-actions{display:flex;align-items:center;gap:8px}
+.od-import-status{flex:1 0 100%;color:var(--muted);font-size:10px}
+.od-mission-summary{margin:0 0 16px}
+.od-mission-summary strong{color:var(--text);font-size:13px;font-weight:500}
+.od-mission-summary span{color:var(--muted);font-size:10px}
+.od-no-mission{margin-top:0}
+.od-no-mission p{color:var(--muted);font-size:11px;line-height:1.7}
+.od-preflight-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,.7fr);gap:16px;align-items:start}
+.od-preflight-main,.od-preflight-side{display:grid;gap:15px;min-width:0}
+.od-preflight-side{position:sticky;top:15px}
+.od-panel{min-width:0;padding:19px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.od-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.od-panel-heading h2{margin-top:5px}
+.od-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.od-form-grid label,.od-wide-field{display:flex;min-width:0;flex-direction:column;gap:6px;margin-bottom:12px;color:var(--muted);font:8px "DM Mono",monospace;letter-spacing:.6px}
+.od-form-grid input,.od-wide-field textarea,.od-map-controls input,.od-map-controls select,.od-radio-row input,.od-radio-row select,.od-slot-field input{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--border);border-radius:5px;background:var(--input,#11161e);color:var(--text);font:11px "DM Sans",sans-serif;letter-spacing:0}
+.od-wide-field textarea{resize:vertical;line-height:1.6}
+.od-briefing-actions{display:flex;align-items:center;gap:12px;margin:6px 0 9px}
+.od-briefing-actions span,.od-help{color:var(--muted);font-size:9px;line-height:1.6}
+.od-generated-briefing{width:100%;padding:12px;border:1px solid var(--border);border-radius:5px;background:#111720;color:var(--text);font:11px/1.7 "DM Sans",sans-serif;resize:vertical}
+.od-team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.od-team-head{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:5px;color:#d9e8fb;background:#203d5d;font:10px "DM Mono",monospace;letter-spacing:.7px}
+.od-team-head.red{color:#f5dddd;background:#512d34}
+.od-team-head span{font-size:8px;opacity:.8}
+.od-category{margin-top:14px}
+.od-category h4{margin:0 0 6px;color:var(--subtle);font:8px "DM Mono",monospace;letter-spacing:.8px;text-transform:uppercase}
+.od-force-row{display:grid;grid-template-columns:minmax(0,1.4fr) 42px 42px minmax(75px,.8fr);gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.od-force-name{min-width:0}
+.od-force-name strong{display:block;color:var(--text);font-size:10px;font-weight:500;overflow-wrap:anywhere}
+.od-force-name small{display:block;margin-top:4px;color:var(--muted);font-size:8px;overflow-wrap:anywhere}
+.od-force-count{text-align:center}
+.od-force-count b{display:block;color:var(--text);font:12px "DM Mono",monospace}
+.od-force-count small{display:block;margin-top:3px;color:var(--subtle);font:7px "DM Mono",monospace}
+.od-slot-field{display:flex;flex-direction:column;gap:4px;color:var(--muted);font:7px "DM Mono",monospace}
+.od-slot-field input{padding:6px;font-size:10px}
+.od-ai-tag{grid-column:1/-1;color:var(--subtle);font:7px "DM Mono",monospace;letter-spacing:.5px}
+.od-empty{padding:15px 4px;color:var(--muted);font-size:10px;line-height:1.6}
+.od-map-canvas{position:relative;width:100%;max-height:480px;overflow:hidden;border:1px solid var(--border);border-radius:6px;background:#101720}
+.od-map-canvas img{display:block;width:100%;max-height:480px;object-fit:contain}
+.od-map-marker{position:absolute;border:2px solid #f1c96b;background:rgba(241,201,107,.13);pointer-events:none}
+.od-map-marker.circle{border-radius:50%}
+.od-map-marker.rect{border-radius:2px}
+.od-map-empty{display:flex;min-height:125px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;border:1px dashed var(--border);border-radius:6px;text-align:center}
+.od-map-empty strong{color:var(--text);font-size:11px}
+.od-map-empty span{max-width:400px;color:var(--muted);font-size:9px;line-height:1.6}
+.od-map-controls{display:grid;grid-template-columns:1.2fr repeat(4,1fr);gap:8px;margin-top:13px}
+.od-map-controls label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font:7px "DM Mono",monospace}
+.od-map-controls input,.od-map-controls select{padding:7px;font-size:10px}
+.od-radio-example{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:12px;margin-bottom:12px;border:1px dashed #53657b;border-radius:5px;background:rgba(91,124,160,.08)}
+.od-radio-example strong{color:var(--subtle);font:8px "DM Mono",monospace}
+.od-radio-example span,.od-radio-example small{color:var(--muted);font-size:9px}
+.od-radio-example b{color:var(--text);font:10px "DM Mono",monospace}
+.od-radio-row{display:grid;grid-template-columns:1.3fr repeat(5,minmax(70px,.8fr));gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--border)}
+.od-radio-unit{min-width:0;padding-bottom:3px}
+.od-radio-unit strong{display:block;color:var(--text);font-size:10px;font-weight:500;overflow-wrap:anywhere}
+.od-radio-unit small{display:block;margin-top:4px;color:var(--muted);font-size:8px}
+.od-radio-row label{display:flex;min-width:0;flex-direction:column;gap:5px;color:var(--muted);font:7px "DM Mono",monospace}
+.od-radio-row input,.od-radio-row select{padding:7px 6px;font-size:9px}
+.od-panel-footer,.od-preview-actions{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:15px;padding-top:13px;border-top:1px solid var(--border)}
+.od-panel-footer>span,.od-save-status{color:var(--muted);font-size:9px;line-height:1.6}
+.od-preview-actions{justify-content:flex-start;border:0;padding:0}
+.od-preview-text{max-height:520px;overflow:auto;margin-top:14px;padding:15px;border:1px solid var(--border);border-radius:5px;background:#101720;color:var(--text);font:10px/1.7 "DM Sans",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.od-preview-text[hidden]{display:none}
+.od-save-status{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.od-quick-stat{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--border)}
+.od-quick-stat span{color:var(--subtle);font:8px "DM Mono",monospace}
+.od-quick-stat b{color:var(--text);font-size:10px;font-weight:500;text-align:right}
+.od-saved-row{padding:10px 0;border-top:1px solid var(--border)}
+.od-saved-row strong{display:block;color:var(--text);font-size:10px;font-weight:500}
+.od-saved-row small{display:block;margin-top:4px;color:var(--muted);font-size:8px;overflow-wrap:anywhere}
+@media(max-width:1100px){.od-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.od-preflight-layout{grid-template-columns:1fr}.od-preflight-side{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.od-radio-row{grid-template-columns:repeat(3,minmax(0,1fr))}.od-radio-unit{grid-column:1/-1}}
+@media(max-width:650px){.od-main-hero{padding:20px}.od-hero-mark{width:70px;height:70px;font-size:20px}.od-stage-grid,.od-team-grid,.od-preflight-side,.od-form-grid{grid-template-columns:1fr}.od-stage-card{min-height:150px}.od-import-panel,.od-note,.od-mission-summary{align-items:flex-start;flex-direction:column}.od-import-actions{flex-wrap:wrap}.od-force-row{grid-template-columns:minmax(0,1fr) 35px 35px minmax(68px,.7fr)}.od-map-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.od-radio-example{grid-template-columns:1fr 1fr}.od-radio-row{grid-template-columns:repeat(2,minmax(0,1fr))}.od-radio-unit{grid-column:1/-1}.od-panel{padding:14px}.od-panel-footer{align-items:stretch;flex-direction:column}.od-panel-footer button{width:100%}.od-preview-actions button{flex:1 1 45%}}
