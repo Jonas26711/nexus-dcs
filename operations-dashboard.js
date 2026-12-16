@@ -322,6 +322,12 @@
     };
   }
 
+  function createBriefingOptionsSafe() {
+    const host = $("#odBriefingChoices");
+    try { return JSON.parse(host?.dataset.options || "[]"); }
+    catch { return []; }
+  }
+
   function buildBriefing() {
     const options = createBriefingOptionsSafe();
     const selected = Number($("#odBriefingChoices .od-briefing-choice.selected button")?.dataset.briefChoice || 0);
