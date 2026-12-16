@@ -129,7 +129,7 @@
     const name = String(theatre || "").toLowerCase().replace(/[^a-z ]/g,"");
     const config = THEATRE_MAPS.find(x => x.match.some(m => name.includes(m)));
     if (!config) return "";
-    return "https://staticmap.openstreetmap.de/staticmap.php?center=" + encodeURIComponent(config.center) + "&zoom=" + config.zoom + "&size=1000x520&maptype=mapnik";
+    return "https://staticmap.datahjaelp.net/staticmap.php?center=" + encodeURIComponent(config.center) + "&zoom=" + config.zoom + "&size=1000x520&maptype=mapnik";
   }
 
   function mapSection() {
@@ -140,7 +140,7 @@
     return '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">03 / THEATRE MAP</span><h2>' + esc(mission.theatre) + '</h2><p class="od-panel-subtitle">Map is selected automatically from the .miz theatre.</p></div><span class="od-tag">AUTO MAP</span></div>' + image +
       '<div class="od-map-controls"><label>AREA MARKER<select id="odMapShape"><option value="circle" ' + (area.shape === "circle" ? "selected" : "") + '>Circle</option><option value="rect" ' + (area.shape === "rect" ? "selected" : "") + '>Rectangle</option></select></label>' +
       ['x','y','w','h'].map((k,i) => '<label>' + ["LEFT %","TOP %","WIDTH %","HEIGHT %"][i] + '<input id="odMap' + k.toUpperCase() + '" type="number" min="0" max="100" value="' + area[k] + '"></label>').join("") +
-      '</div><p class="od-help">The map is loaded automatically using the theatre name. Adjust the circle or rectangle to mark the operation area.</p></section>';
+      '</div><p class="od-help">Automatically selected geographic reference map · © OpenStreetMap contributors. Adjust the circle or rectangle to mark the operation area. This is not the original DCS terrain texture.</p></section>';
   }
 
   const BRIEFING_TYPES = [
