@@ -120,13 +120,46 @@
       '</div><p class="od-help">Marker coordinates are percentages of the uploaded image. The image is stored in this browser File Cloud; it is not extracted automatically from the .miz.</p></section>';
   }
 
+  const BRIEFING_TYPES = [
+    ["training","Training exercise"],["patrol","Patrol"],["recon","Reconnaissance"],["escort","Escort"],
+    ["transport","Transport / logistics"],["rescue","Search & rescue"],["air-defence","Air defence exercise"],
+    ["strike","Strike mission"],["cas","Close air support"],["naval","Naval operation"],["custom","Custom mission"]
+  ];
+
   function briefingSection(saved) {
     const b = saved.briefingParts || {};
-    return '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">01 / BRIEFING GENERATOR</span><h2>Mission briefing</h2></div><span class="od-tag">EDITABLE</span></div>' +
-      '<div class="od-form-grid"><label>MISSION TITLE<input id="odTitle" maxlength="100" value="' + esc(saved.title || mission.name) + '"></label><label>MISSION DATE<input id="odDate" type="date" value="' + esc(saved.scheduledDate || "") + '"></label><label>BRIEFING / START TIME<input id="odTime" type="time" value="' + esc(saved.scheduledTime || mission.startTime || "") + '"></label><label>OPERATION AREA<input id="odArea" value="' + esc(saved.area || "") + '" placeholder="Area / grid / objective"></label></div>' +
-      '<div class="od-form-grid"><label>MISSION TYPE<input id="odType" value="' + esc(b.type || "") + '" placeholder="Training / Patrol / Operation"></label><label>MISSION LEAD<input id="odLead" value="' + esc(b.lead || "") + '" placeholder="Callsign"></label></div>' +
-      '<label class="od-wide-field">SITUATION<textarea id="odSituation" rows="2">' + esc(b.situation || "") + '</textarea></label><label class="od-wide-field">OBJECTIVE<textarea id="odObjective" rows="3">' + esc(b.objective || mission.briefing || "") + '</textarea></label><label class="od-wide-field">EXECUTION / NOTES<textarea id="odExecution" rows="2">' + esc(b.execution || "") + '</textarea></label>' +
-      '<div class="od-briefing-actions"><button class="ms-secondary" id="odGenerateBriefing">Generate briefing text</button><span>Generated text remains editable.</span></div><textarea class="od-generated-briefing" id="odBriefingText" rows="7">' + esc(saved.briefingText || "") + '</textarea></section>';
+    const type = b.type || "training";
+    const options = BRIEFING_TYPES.map(x => '<option value="' + x[0] + '" ' + (type === x[0] ? "selected" : "") + '>' + x[1] + '</option>').join("");
+    return '<section class="od-panel od-briefing-panel"><div class="od-panel-heading"><div><span class="od-kicker">01 / MISSION BRIEFING</span><h2>Briefing generator</h2><p class="od-panel-subtitle">Choose the mission type. NEXUS creates three drafts from the mission data.</p></div><span class="od-tag">3 PROPOSALS</span></div>' +
+      '<div class="od-form-grid od-briefing-meta"><label>MISSION TITLE<input id="odTitle" maxlength="100" value="' + esc(saved.title || mission.name) + '"></label><label>MISSION DATE<input id="odDate" type="date" value="' + esc(saved.scheduledDate || "") + '"></label><label>MISSION START<input id="odTime" type="time" value="' + esc(saved.scheduledTime || mission.startTime || "") + '"></label><label>OPERATION AREA<input id="odArea" value="' + esc(saved.area || "") + '" placeholder="Area / location"></label></div>' +
+      '<div class="od-generator-controls"><label>MISSION TYPE<select id="odType">' + options + '</select></label><label>MISSION LEAD<input id="odLead" value="' + esc(b.lead || "") + '" placeholder="Callsign (optional)"></label><button class="primary-button" id="odGenerateBriefing">Generate 3 proposals →</button></div>' +
+      '<div id="odBriefingChoices" class="od-briefing-choices">' + (saved.briefingOptions?.length ? renderBriefingChoices(saved.briefingOptions,saved.selectedProposal || 0) : '<div class="od-generator-empty">Select a mission type and generate three briefing proposals. You can choose one and edit it afterwards.</div>') + '</div>' +
+      '<label class="od-wide-field od-final-briefing-label">SELECTED BRIEFING · EDITABLE<textarea class="od-generated-briefing" id="odBriefingText" rows="8">' + esc(saved.briefingText || "") + '</textarea></label></section>';
+  }
+
+  function createBriefingOptions() {
+    const type = $("#odType").value;
+    const typeName = BRIEFING_TYPES.find(x => x[0] === type)?.[1] || "Mission";
+    const title = $("#odTitle").value.trim() || mission.name;
+    const area = $("#odArea").value.trim() || mission.theatre;
+    const lead = $("#odLead").value.trim();
+    const date = $("#odDate").value;
+    const time = $("#odTime").value || mission.startTime || "TBD";
+    const forceSummary = ["blue","red"].map(side => {
+      const n = groupsFor(side).length;
+      return (side === "blue" ? "Blue" : "Red") + ": " + n + " groups";
+    }).join(" · ");
+    const intro = "Mission: " + title + "\nType: " + typeName + "\nTheatre: " + mission.theatre + "\nArea: " + area + "\n" + (date ? "Date: " + date + "\n" : "") + "Start: " + time + (lead ? "\nMission lead: " + lead : "");
+    const templates = [
+      {name:"A · Concise",style:"Short operational overview",text:intro + "\n\nOVERVIEW\nThis " + typeName.toLowerCase() + " mission is prepared for the listed mission elements. Review the mission file, assigned roles and radio plan before departure.\n\nCOORDINATION\n" + forceSummary + ". Confirm crew assignments, communication settings and mission timing with the mission lead."},
+      {name:"B · Structured",style:"Formal squadron briefing",text:intro + "\n\nSITUATION\nThe operation takes place in the " + mission.theatre + " theatre. The mission package contains the units and groups listed in the uploaded mission file.\n\nMISSION INTENT\nConduct the planned " + typeName.toLowerCase() + " activity in the designated area. All participants should understand their assigned role and the overall schedule.\n\nORGANISATION & COORDINATION\n" + forceSummary + ". Check the information sheet for crew slots, frequencies and TACAN entries. Report uncertainties to the mission lead before start."},
+      {name:"C · Detailed",style:"Expanded pilot information",text:intro + "\n\nMISSION OVERVIEW\nThis briefing covers a " + typeName.toLowerCase() + " activity in the " + mission.theatre + " theatre. The uploaded .miz file is the source of the mission structure and participating units.\n\nPARTICIPANTS\n" + forceSummary + ". Check the team overview for aircraft, helicopters, ships, ground units and available pilot positions.\n\nPRE-FLIGHT CHECK\nReview the mission schedule, crew assignments, radio plan and mission area shown in this information sheet. Coordinate any changes with the mission lead.\n\nEND STATE\nAll participants understand the mission type, their assigned role, the coordination plan and the agreed end of the session."}
+    ];
+    return templates;
+  }
+
+  function renderBriefingChoices(options, selected) {
+    return options.map((o,i) => '<article class="od-briefing-choice ' + (i === selected ? "selected" : "") + '"><div class="od-choice-top"><div><b>' + esc(o.name) + '</b><small>' + esc(o.style) + '</small></div><span>' + (i === selected ? "SELECTED" : "OPTION " + (i+1)) + '</span></div><p>' + esc(o.text.slice(0,230)) + (o.text.length > 230 ? "…" : "") + '</p><button class="' + (i === selected ? "primary-button" : "ms-secondary") + '" data-brief-choice="' + i + '">' + (i === selected ? "Selected ✓" : "Choose this briefing") + '</button></article>').join("");
   }
 
   function radioSection() {
@@ -251,13 +284,12 @@
       scheduledTime: $("#odTime")?.value || mission.startTime,
       area: $("#odArea")?.value.trim() || "",
       briefingParts: {
-        type: $("#odType")?.value.trim() || "",
-        lead: $("#odLead")?.value.trim() || "",
-        situation: $("#odSituation")?.value.trim() || "",
-        objective: $("#odObjective")?.value.trim() || "",
-        execution: $("#odExecution")?.value.trim() || ""
+        type: $("#odType")?.value || "training",
+        lead: $("#odLead")?.value.trim() || ""
       },
       briefingText: $("#odBriefingText")?.value || "",
+      briefingOptions: createBriefingOptionsSafe(),
+      selectedProposal: Number($("#odBriefingChoices .od-briefing-choice.selected button")?.dataset.briefChoice || 0),
       crewSlots: crew,
       frequencies: collectRadio(),
       mapImageFileId: old.mapImageFileId || null,
@@ -343,6 +375,17 @@
     notify("Information sheet saved.");
   }
 
+  function bindBriefingChoiceButtons(host, options) {
+    if (!host) return;
+    host.querySelectorAll("[data-brief-choice]").forEach(button => button.addEventListener("click", () => {
+      const index = Number(button.dataset.briefChoice);
+      host.innerHTML = renderBriefingChoices(options, index);
+      host.dataset.options = JSON.stringify(options);
+      $("#odBriefingText").value = options[index].text;
+      bindBriefingChoiceButtons(host, options);
+    }));
+  }
+
   function bindPreflight(root) {
     $("#odMissionFile", root).addEventListener("change", e => {
       const file = e.target.files?.[0];
@@ -351,9 +394,16 @@
     });
     $("#odOpenVault", root).addEventListener("click", () => go("files"));
     $("#odGenerateBriefing", root).addEventListener("click", () => {
-      $("#odBriefingText").value = buildBriefing();
-      notify("Briefing text generated.");
+      const options = createBriefingOptions();
+      const host = $("#odBriefingChoices");
+      host.dataset.options = JSON.stringify(options);
+      host.innerHTML = renderBriefingChoices(options, 0);
+      $("#odBriefingText").value = options[0].text;
+      bindBriefingChoiceButtons(host, options);
+      notify("Three briefing proposals generated.");
     });
+    const savedOptions = createBriefingOptionsSafe();
+    if (savedOptions.length) bindBriefingChoiceButtons($("#odBriefingChoices", root), savedOptions);
     $("#odSaveRadio", root).addEventListener("click", async () => {
       const radios = read(RADIOS, {});
       radios[mission.filename] = collectRadio();
