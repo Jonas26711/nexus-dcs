@@ -66,6 +66,7 @@
   }
 
   function categoryOf(group) {
+    if (group.isBase) return "Bases";
     const c = String(group.category || "").toLowerCase();
     if (c.includes("helicopter")) return "Helicopters";
     if (c.includes("plane")) return "Aircraft";
@@ -152,7 +153,7 @@
       (mission ? '<div class="od-preflight-layout"><main class="od-preflight-main">' + briefingSection(saved) +
         '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">02 / FORCE STRUCTURE</span><h2>Blue & red teams</h2></div><span class="od-tag">FROM .MIZ</span></div><div class="od-team-grid"><div>' + sideTable("blue") + '</div><div>' + sideTable("red") + '</div></div><p class="od-help">AI counts are estimated from DCS unit skill settings. Pilot slots are taken from Client/Player units; copilot slots can be adjusted manually. Multiplayer sign-up will be connected to Discord in a later phase.</p></section>' +
         mapSection() + radioSection() +
-        '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">05 / INFORMATION SHEET</span><h2>Preview & save</h2></div><span class="od-tag">READY FOR DISCORD</span></div><div class="od-preview-actions"><button class="ms-secondary" id="odPreview">Preview information sheet</button><button class="ms-secondary" id="odCopy">Copy text</button><button class="ms-secondary" id="odExport">Export JSON</button><button class="primary-button" id="odSaveAll">Save information sheet →</button></div><pre id="odPreviewText" class="od-preview-text" hidden></pre><div class="od-save-status" id="odSaveStatus">Discord bot publishing and interactive pilot registration are not connected yet.</div></section>' +
+        '<section class="od-panel"><div class="od-panel-heading"><div><span class="od-kicker">05 / INFORMATION SHEET</span><h2>Preview & save</h2></div><span class="od-tag">READY FOR DISCORD</span></div><div class="od-preview-actions"><button class="ms-secondary" id="odPreview">Preview information sheet</button><button class="ms-secondary" id="odCopy">Copy text</button><button class="ms-secondary" id="odExport">Export JSON</button><button class="primary-button" id="odSaveAll">Save information sheet →</button></div><div id="odVisualSheet" class="od-visual-sheet" hidden></div><pre id="odPreviewText" class="od-preview-text" hidden></pre><div class="od-save-status" id="odSaveStatus">Discord bot publishing and interactive pilot registration are not connected yet.</div></section>' +
         '</main><aside class="od-preflight-side"><section class="od-panel"><span class="od-kicker">QUICK INFO</span><h2>Mission data</h2><div class="od-quick-stat"><span>THEATRE</span><b>' + esc(mission.theatre) + '</b></div><div class="od-quick-stat"><span>MISSION START</span><b>' + esc(mission.startTime) + '</b></div><div class="od-quick-stat"><span>GROUPS</span><b>' + mission.groupCount + '</b></div><div class="od-quick-stat"><span>UNITS</span><b>' + mission.unitCount + '</b></div></section><section class="od-panel"><span class="od-kicker">SAVED SHEETS</span><h2>Information library</h2><div id="odSavedSheets"></div></section></aside></div>' : '');
     if (!mission) {
       $("#odMissionFile", root).addEventListener("change", e => {
@@ -288,6 +289,27 @@
     return lines.join("\n");
   }
 
+
+  function renderVisualSheet(p) {
+    const host = $("#odVisualSheet");
+    if (!host) return;
+    const teams = ["blue","red"].map(side => {
+      const blocks = ["Aircraft","Helicopters","Ships","Ground units","Bases","Static objects","Other"].map(cat => {
+        const rows = groupsFor(side).filter(g => categoryOf(g) === cat);
+        if (!rows.length) return "";
+        return '<div class="od-sheet-category"><b>' + cat + '</b>' + rows.map(g => {
+          const s = groupStats(g), key = encodeURIComponent(g.name + "|" + g.coalition), slots = p.crewSlots[key] || {};
+          return '<div class="od-sheet-force"><span>' + esc(g.name) + '<small>' + esc(g.units.map(u=>u.type).filter((v,i,a)=>a.indexOf(v)===i).join(", ")) + '</small></span><span>AI ' + s.ai + ' · Pilot ' + (slots.pilot ?? s.human) + (cat === "Helicopters" ? ' · Copilot ' + (slots.copilot ?? 0) : '') + '</span></div>';
+        }).join("") + '</div>';
+      }).join("");
+      return '<section class="od-sheet-team ' + side + '"><h3>' + side.toUpperCase() + ' FORCE</h3>' + (blocks || '<p>No groups listed.</p>') + '</section>';
+    }).join("");
+    const mapMarkup = p.mapImageFileId && mapUrl ? '<div class="od-sheet-map"><img src="' + mapUrl + '" alt="Mission theatre map"><span class="od-sheet-map-marker ' + esc(p.mapArea.shape) + '" style="left:' + p.mapArea.x + '%;top:' + p.mapArea.y + '%;width:' + p.mapArea.w + '%;height:' + p.mapArea.h + '%"></span></div>' : '<div class="od-sheet-no-map">No theatre map image attached.</div>';
+    const radios = p.frequencies.length ? '<table class="od-sheet-radio"><thead><tr><th>CALLSIGN / GROUP</th><th>FREQUENCY</th><th>MODE</th><th>TACAN</th><th>CONNECTED WITH</th></tr></thead><tbody>' + p.frequencies.map(r=>'<tr><td>' + esc(r.callsign || r.groupName) + '</td><td>' + esc(r.frequency || "—") + ' ' + esc(r.unit || "MHz") + '</td><td>' + esc(r.mode || "—") + '</td><td>' + esc(r.tacan || "—") + '</td><td>' + esc(r.connectedTo || "—") + '</td></tr>').join("") + '</tbody></table>' : '<p class="od-sheet-no-map">No radio plan configured.</p>';
+    host.innerHTML = '<div class="od-sheet-top"><span>NEXUS DCS · OPERATIONS</span><h2>' + esc(p.title) + '</h2><p>' + esc(p.theatre) + ' · ' + esc(p.scheduledDate || mission.date) + ' · ' + esc(p.scheduledTime || mission.startTime) + '</p><h3>MISSION BRIEFING</h3><p class="od-sheet-briefing">' + esc(p.briefingText || "Briefing not written yet.") + '</p></div><div class="od-sheet-teams">' + teams + '</div><h3 class="od-sheet-section-title">THEATRE / OPERATION AREA</h3>' + mapMarkup + '<h3 class="od-sheet-section-title">RADIO PLAN</h3>' + radios;
+    host.hidden = false;
+  }
+
   async function saveAll() {
     const p = collectSheet();
     if (!p.briefingText.trim()) p.briefingText = buildBriefing();
@@ -335,6 +357,7 @@
       const preview = $("#odPreviewText");
       preview.textContent = buildInfoText(p);
       preview.hidden = false;
+      renderVisualSheet(p);
       preview.scrollIntoView({behavior:"smooth",block:"nearest"});
     });
     $("#odCopy", root).addEventListener("click", async () => {
