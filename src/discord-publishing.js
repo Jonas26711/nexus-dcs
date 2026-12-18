@@ -183,6 +183,56 @@ module.exports = function registerDiscordPublishingRoutes(app, client, adminKey,
     next();
   };
 
+  const getMissionKey = identity =>
+    crypto.createHash("sha256").update(clean(identity, 500)).digest("hex").slice(0, 16);
+
+  app.get("/api/discord/registrations", authorize, (req, res) => {
+    try {
+      const identity = clean(req.query.mission || "", 500);
+      if (!identity) return res.status(400).json({ error: "A mission identifier is required." });
+      const missionKey = getMissionKey(identity);
+      const registrations = db.prepare(
+        "SELECT user_id, username, team, seat, created_at FROM discord_signups WHERE mission_key = ? ORDER BY created_at ASC"
+      ).all(missionKey);
+      return res.json({
+        ok: true,
+        missionKey,
+        missionTitle: clean(req.query.title || identity, 200),
+        registrations,
+        counts: {
+          total: registrations.length,
+          bluefor: registrations.filter(row => row.team === "BLUEFOR").length,
+          redfor: registrations.filter(row => row.team === "REDFOR").length,
+          pilots: registrations.filter(row => row.seat === "PILOT").length,
+          copilots: registrations.filter(row => row.seat === "COPILOT").length
+        }
+      });
+    } catch (error) {
+      console.error("[NEXUS registration list]", error);
+      return res.status(500).json({ error: "Could not load registrations." });
+    }
+  });
+
+  app.delete("/api/discord/registrations/:userId", authorize, async (req, res) => {
+    try {
+      const identity = clean(req.body?.mission || "", 500);
+      const userId = clean(req.params.userId || "", 25);
+      const missionTitle = clean(req.body?.missionTitle || identity, 200);
+      if (!identity) return res.status(400).json({ error: "A mission identifier is required." });
+      if (!/^\\d{17,20}$/.test(userId)) return res.status(400).json({ error: "Invalid Discord user ID." });
+      const missionKey = getMissionKey(identity);
+      const result = db.prepare(
+        "DELETE FROM discord_signups WHERE mission_key = ? AND user_id = ?"
+      ).run(missionKey, userId);
+      if (!result.changes) return res.status(404).json({ error: "Registration not found." });
+      await publishRegistrationPanel(client, db, missionKey, missionTitle);
+      return res.json({ ok: true, message: "Registration removed and Discord roster updated." });
+    } catch (error) {
+      console.error("[NEXUS registration removal]", error);
+      return res.status(502).json({ error: error.message || "Could not remove registration." });
+    }
+  });
+
   app.post("/api/discord/publish-info-sheet", authorize, async (req, res) => {
     try {
       const payload = req.body || {};
