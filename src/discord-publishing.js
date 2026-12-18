@@ -109,7 +109,7 @@ function registrationEmbed(db, missionKey, missionTitle) {
   ).all(missionKey);
   const format = (team, seat) => {
     const people = rows.filter(row => row.team === team && row.seat === seat);
-    return people.length ? people.map(row => "<@" + row.user_id + ">").join("\\n") : "—";
+    return people.length ? people.map(row => "<@" + row.user_id + ">").join("\\n").slice(0, 1000) : "—";
   };
   return new EmbedBuilder()
     .setColor(0xa4b99e)
@@ -140,11 +140,17 @@ function registrationComponents(missionKey) {
 async function publishRegistrationPanel(client, db, missionKey, missionTitle) {
   const channel = await client.channels.fetch(CHANNELS.registration);
   if (!channel || !channel.isTextBased()) throw new Error("Pilot Registration channel is unavailable.");
-  const message = await channel.send({
+  const payload = {
     embeds: [registrationEmbed(db, missionKey, missionTitle)],
     components: registrationComponents(missionKey)
-  });
-  return message;
+  };
+  const recent = await channel.messages.fetch({ limit: 50 });
+  const previous = recent.find(message =>
+    message.author?.id === client.user.id &&
+    message.embeds?.some(embed => embed.footer?.text === "NEXUS_REGISTRATION:" + missionKey)
+  );
+  if (previous) return previous.edit(payload);
+  return channel.send(payload);
 }
 
 module.exports = function registerDiscordPublishingRoutes(app, client, adminKey, db) {
@@ -171,7 +177,7 @@ module.exports = function registerDiscordPublishingRoutes(app, client, adminKey,
       }
       await missionChannel.send({ embeds: [buildMissionEmbed(payload)] });
       await frequencyChannel.send({ embeds: [buildFrequencyEmbed(payload.frequencies, payload.mission)] });
-      await publishStatus(client, "REGISTRATION", payload.mission.title);\n      const missionKey = clean(payload.mission.filename || payload.mission.title || Date.now().toString(), 180);\n      await publishRegistrationPanel(client, db, missionKey, payload.mission.title);
+      await publishStatus(client, "REGISTRATION", payload.mission.title);\n      const missionIdentity = clean(payload.mission.filename || payload.mission.title || Date.now().toString(), 500);\n      const missionKey = crypto.createHash("sha256").update(missionIdentity).digest("hex").slice(0, 16);\n      await publishRegistrationPanel(client, db, missionKey, payload.mission.title);
       return res.json({ ok: true, message: "Mission sheet and frequencies published. Operation status is REGISTRATION." });
     } catch (error) {
       console.error("[NEXUS Discord publish]", error);
