@@ -68,6 +68,10 @@ document.addEventListener("DOMContentLoaded", () => {
     settings: {
       title: "Settings",
       subtitle: "Configure your NEXUS DCS environment."
+    },
+    discord: {
+      title: "Discord Control",
+      subtitle: "Publish mission information and manage Discord operations."
     }
   };
 
@@ -165,6 +169,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (window.NexusFileCloud && typeof window.NexusFileCloud.mount === "function") {
         window.NexusFileCloud.mount();
       } else { showToast("File Cloud could not be loaded."); }
+    } else if (view === "discord") {
+      if (window.NexusDiscordControl && typeof window.NexusDiscordControl.mount === "function") {
+        window.NexusDiscordControl.mount();
+      } else { showToast("Discord Control could not be loaded."); }
     } else {
       if (currentView !== "overview") {
         if (pageContent) pageContent.innerHTML = overviewMarkup;
