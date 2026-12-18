@@ -647,5 +647,24 @@
     }
   });
 
-  window.NexusOperationsDashboard = { mount };
+  function getPublishPayload() {
+    const sheets = read(SHEETS, []);
+    const activeFilename = read("nexusDcsActiveMission", mission?.filename || "");
+    const saved = sheets.find(item => item.filename === activeFilename) || sheets[sheets.length - 1] || null;
+    if (!saved) return null;
+    return {
+      mission: {
+        filename: saved.filename,
+        title: saved.title || saved.missionName || "NEXUS DCS Operation",
+        theatre: saved.theatre || "",
+        scheduledDate: saved.scheduledDate || "",
+        scheduledTime: saved.scheduledTime || ""
+      },
+      sheet: saved,
+      frequencies: Array.isArray(saved.frequencies) ? saved.frequencies : [],
+      operationStatus: "REGISTRATION"
+    };
+  }
+
+  window.NexusOperationsDashboard = { mount, getPublishPayload };
 })();
