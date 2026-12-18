@@ -91,7 +91,7 @@ function buildMissionEmbed(payload) {
   const embed = new EmbedBuilder()
     .setColor(0xa4b99e)
     .setTitle(clean(sheet.title || mission.title || "Mission Information", 240))
-    .setDescription(clean(sheet.briefingText || "No mission briefing supplied.", 3900))
+    .setDescription(clean(sheet.fullText || sheet.briefingText || "No mission briefing supplied.", 3900))
     .addFields(
       { name: "Theatre", value: clean(sheet.theatre || mission.theatre || "—", 200), inline: true },
       { name: "Date", value: clean(sheet.scheduledDate || "—", 100), inline: true },
@@ -219,7 +219,7 @@ module.exports = function registerDiscordPublishingRoutes(app, client, adminKey,
       const userId = clean(req.params.userId || "", 25);
       const missionTitle = clean(req.body?.missionTitle || identity, 200);
       if (!identity) return res.status(400).json({ error: "A mission identifier is required." });
-      if (!/^\\d{17,20}$/.test(userId)) return res.status(400).json({ error: "Invalid Discord user ID." });
+      if (!/^\d{17,20}$/.test(userId)) return res.status(400).json({ error: "Invalid Discord user ID." });
       const missionKey = getMissionKey(identity);
       const result = db.prepare(
         "DELETE FROM discord_signups WHERE mission_key = ? AND user_id = ?"
