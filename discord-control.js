@@ -70,8 +70,16 @@
           <button class="dc-primary" id="dcPublishInfo">Send Info Sheet <span>→</span></button>
         </div>
         <div class="dc-publish-card secondary">
-          <div class="dc-publish-copy"><strong>Refresh Discord status</strong><p>Update the operation status panel after the mission registration state changes.</p></div>
-          <button class="dc-secondary" id="dcRefreshStatus">Update status</button>
+          <div class="dc-publish-copy"><strong>Operation status</strong><p>Set the current state of the operation. The existing status message in Discord will be updated instead of creating a new one.</p></div>
+          <div class="dc-status-controls">
+            <select id="dcOperationStatus" aria-label="Operation status">
+              <option value="PLANNED">PLANNED</option>
+              <option value="REGISTRATION" selected>REGISTRATION</option>
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="COMPLETE">COMPLETE</option>
+            </select>
+            <button class="dc-secondary" id="dcRefreshStatus">Apply status</button>
+          </div>
         </div>
         <div class="dc-result" id="dcResult" role="status">Backend not checked yet.</div>
       </section>
@@ -105,9 +113,14 @@
       const result = $("#dcResult", root);
       result.textContent = "Updating Discord status…";
       try {
-        const data = await request("/api/discord/operation-status", { status: "REGISTRATION" });
+        const status = $("#dcOperationStatus", root).value;
+        const missionPayload = window.NexusOperationsDashboard?.getPublishPayload?.();
+        const data = await request("/api/discord/operation-status", {
+          status,
+          missionTitle: missionPayload?.mission?.title || "NEXUS DCS Operation"
+        });
         result.textContent = data.message || "Operation status updated.";
-        toast("Operation status updated.");
+        toast("Operation status set to " + status + ".");
       } catch (error) {
         result.textContent = error.message;
         toast(error.message);
