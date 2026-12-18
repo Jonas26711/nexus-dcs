@@ -31,13 +31,14 @@
     if (!base) throw new Error("Add your backend address in Connection Settings first.");
     return base + path;
   };
-  async function request(path, payload) {
+  async function request(path, payload, method = "POST") {
     const config = getConfig();
-    const headers = { "Content-Type": "application/json" };
+    const headers = {};
+    if (method !== "GET") headers["Content-Type"] = "application/json";
     if (config.adminKey) headers["X-NEXUS-Admin-Key"] = config.adminKey;
-    const response = await fetch(apiUrl(path), {
-      method: "POST", headers, body: JSON.stringify(payload || {})
-    });
+    const options = { method, headers };
+    if (method !== "GET") options.body = JSON.stringify(payload || {});
+    const response = await fetch(apiUrl(path), options);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || data.message || "Backend request failed (" + response.status + ").");
     return data;
@@ -84,16 +85,93 @@
         <div class="dc-result" id="dcResult" role="status">Backend not checked yet.</div>
       </section>
       <section class="dc-section">
-        <div class="dc-section-heading"><div><span class="dc-kicker">PLAYER WORKFLOW</span><h2>Pilot registration</h2><p>Players will register in Discord. The bot will manage team and seat selections.</p></div></div>
-        <div class="dc-workflow-grid">
-          <article><span>01</span><strong>Mission published</strong><p>Information sheet and frequencies are posted.</p></article>
-          <article><span>02</span><strong>Registration opens</strong><p>Operation status changes to REGISTRATION.</p></article>
-          <article><span>03</span><strong>Pilots sign up</strong><p>Players choose BLUEFOR or REDFOR and an available pilot seat in Discord.</p></article>
+        <div class="dc-section-heading"><div><span class="dc-kicker">REGISTRATION MANAGEMENT</span><h2>Pilot roster</h2><p>Review Discord sign-ups, monitor team balance and manage registrations.</p></div><span class="dc-configured" id="dcRegConnectionState">ADMIN VIEW</span></div>
+        <div class="dc-roster-panel">
+          <div class="dc-roster-toolbar"><label>MISSION<select id="dcRegistrationMission"><option value="">Loading saved missions…</option></select></label><button class="dc-secondary" id="dcRegRefresh">↻ Refresh roster</button></div>
+          <div class="dc-roster-stats" id="dcRegStats"><article><span>TOTAL REGISTERED</span><strong>—</strong></article><article><span>BLUEFOR</span><strong>—</strong></article><article><span>REDFOR</span><strong>—</strong></article><article><span>PILOT / COPILOT</span><strong>—</strong></article></div>
+          <div class="dc-roster-filters"><input id="dcRegSearch" type="search" placeholder="Search username or Discord ID"><select id="dcRegTeam"><option value="ALL">All teams</option><option value="BLUEFOR">BLUEFOR</option><option value="REDFOR">REDFOR</option></select><select id="dcRegSeat"><option value="ALL">All positions</option><option value="PILOT">Pilot</option><option value="COPILOT">Copilot</option></select><button class="dc-secondary" id="dcRegExport">Export CSV</button></div>
+          <div class="dc-roster-table-wrap" id="dcRegTable"><div class="dc-roster-empty">Connect the backend and refresh to load registrations.</div></div>
+          <div class="dc-roster-foot" id="dcRegFoot">Registration data is stored by your NEXUS backend.</div>
         </div>
+      </section>
+      <section class="dc-section">
+        <div class="dc-section-heading"><div><span class="dc-kicker">PLAYER WORKFLOW</span><h2>Registration process</h2><p>Players register in Discord; you supervise the roster here.</p></div></div>
+        <div class="dc-workflow-grid"><article><span>01</span><strong>Publish mission</strong><p>Send the mission sheet and frequency plan to their channels.</p></article><article><span>02</span><strong>Players register</strong><p>Each Discord member chooses BLUEFOR or REDFOR and a crew position.</p></article><article><span>03</span><strong>Manage roster</strong><p>Review team balance, remove incorrect sign-ups and export the roster.</p></article></div>
       </section>`;
+    let registrationRows = [];
+    const missionSelect = $("#dcRegistrationMission", root);
+    let savedSheets = [];
+    try { savedSheets = JSON.parse(localStorage.getItem("nexusDcsMissionSheets") || "[]"); } catch {}
+    const activeFilename = localStorage.getItem("nexusDcsActiveMission") || "";
+    missionSelect.innerHTML = savedSheets.slice().reverse().map((sheet, index) => {
+      const filename = String(sheet.filename || "");
+      const title = String(sheet.title || sheet.missionName || filename || "Mission");
+      const selected = filename === activeFilename || (!activeFilename && index === 0);
+      return '<option value="' + esc(filename) + '" data-title="' + esc(title) + '" ' + (selected ? "selected" : "") + '>' + esc(title) + '</option>';
+    }).join("") || '<option value="">No saved mission sheets</option>';
+    const selectedMission = () => {
+      const option = missionSelect.selectedOptions[0];
+      return { identity: missionSelect.value, title: option?.dataset?.title || option?.textContent || "NEXUS DCS Operation" };
+    };
+    const rosterHost = $("#dcRegTable", root);
+    function renderRoster() {
+      const team = $("#dcRegTeam", root).value;
+      const seat = $("#dcRegSeat", root).value;
+      const search = $("#dcRegSearch", root).value.trim().toLowerCase();
+      const blue = registrationRows.filter(row => row.team === "BLUEFOR").length;
+      const red = registrationRows.filter(row => row.team === "REDFOR").length;
+      const pilots = registrationRows.filter(row => row.seat === "PILOT").length;
+      const copilots = registrationRows.filter(row => row.seat === "COPILOT").length;
+      $("#dcRegStats", root).innerHTML = [["TOTAL REGISTERED",registrationRows.length],["BLUEFOR",blue],["REDFOR",red],["PILOT / COPILOT",pilots+" / "+copilots]].map(item => '<article><span>'+item[0]+'</span><strong>'+item[1]+'</strong></article>').join("");
+      const filtered = registrationRows.filter(row => (team === "ALL" || row.team === team) && (seat === "ALL" || row.seat === seat) && (!search || String(row.username || "").toLowerCase().includes(search) || String(row.user_id || "").includes(search)));
+      if (!filtered.length) {
+        rosterHost.innerHTML = '<div class="dc-roster-empty">' + (registrationRows.length ? "No registrations match the selected filters." : "No players have registered for this mission yet.") + '</div>';
+      } else {
+        rosterHost.innerHTML = '<table class="dc-roster-table"><thead><tr><th>PLAYER</th><th>TEAM</th><th>POSITION</th><th>REGISTERED</th><th></th></tr></thead><tbody>' + filtered.map(row => {
+          const stamp = row.created_at ? new Date(String(row.created_at).replace(" ","T") + "Z").toLocaleString() : "—";
+          return '<tr><td><strong>' + esc(row.username) + '</strong><small>' + esc(row.user_id) + '</small></td><td><span class="dc-team-pill ' + (row.team === "BLUEFOR" ? "blue" : "red") + '">' + esc(row.team) + '</span></td><td>' + esc(row.seat) + '</td><td>' + esc(stamp) + '</td><td><button class="dc-remove-signup" data-remove-user="' + esc(row.user_id) + '">Remove</button></td></tr>';
+        }).join("") + '</tbody></table>';
+      }
+      $("#dcRegFoot", root).textContent = filtered.length + " of " + registrationRows.length + " registrations shown · Refresh to retrieve the latest Discord sign-ups.";
+    }
+    async function loadRoster() {
+      const mission = selectedMission();
+      if (!mission.identity) { registrationRows = []; renderRoster(); $("#dcRegFoot", root).textContent = "Save a mission information sheet in Before Flight to manage its registrations."; return; }
+      rosterHost.innerHTML = '<div class="dc-roster-empty">Loading registrations…</div>';
+      try {
+        const query = "?mission=" + encodeURIComponent(mission.identity) + "&title=" + encodeURIComponent(mission.title);
+        const data = await request("/api/discord/registrations" + query, null, "GET");
+        registrationRows = Array.isArray(data.registrations) ? data.registrations : [];
+        renderRoster();
+        $("#dcRegConnectionState", root).textContent = "BACKEND CONNECTED";
+      } catch (error) { rosterHost.innerHTML = '<div class="dc-roster-empty">' + esc(error.message) + '</div>'; $("#dcRegConnectionState", root).textContent = "CONNECTION REQUIRED"; }
+    }
+    $("#dcRegRefresh", root).addEventListener("click", loadRoster);
+    missionSelect.addEventListener("change", loadRoster);
+    ["dcRegSearch","dcRegTeam","dcRegSeat"].forEach(id => $("#"+id,root).addEventListener(id === "dcRegSearch" ? "input" : "change", renderRoster));
+    $("#dcRegExport", root).addEventListener("click", () => {
+      const rows = [["Username","Discord ID","Team","Position","Registered at"], ...registrationRows.map(row => [row.username,row.user_id,row.team,row.seat,row.created_at])];
+      const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
+      const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "nexus-roster.csv"; a.click(); URL.revokeObjectURL(url);
+    });
+    rosterHost.addEventListener("click", async event => {
+      const button = event.target.closest("[data-remove-user]");
+      if (!button) return;
+      const mission = selectedMission();
+      if (!mission.identity || !confirm("Remove this player's registration?")) return;
+      button.disabled = true;
+      try {
+        const data = await request("/api/discord/registrations/" + encodeURIComponent(button.dataset.removeUser), {mission:mission.identity,missionTitle:mission.title}, "DELETE");
+        toast(data.message || "Registration removed.");
+        await loadRoster();
+      } catch (error) { button.disabled = false; toast(error.message); }
+    });
     $("#dcSaveConnection", root).addEventListener("click", () => {
       setConfig({ apiBase: $("#dcApiBase", root).value.trim(), adminKey: $("#dcAdminKey", root).value });
       toast("Connection settings saved for this browser session.");
+      loadRoster();
     });
     $("#dcPublishInfo", root).addEventListener("click", async () => {
       const result = $("#dcResult", root);
@@ -104,6 +182,8 @@
         const data = await request("/api/discord/publish-info-sheet", payload);
         result.textContent = data.message || "Mission information sent to Discord.";
         toast("Info Sheet published.");
+        if (missionSelect && payload.mission.filename) missionSelect.value = payload.mission.filename;
+        await loadRoster();
       } catch (error) {
         result.textContent = error.message;
         toast(error.message);
