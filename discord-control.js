@@ -206,6 +206,7 @@
         toast(error.message);
       }
     });
+    if (getConfig().apiBase && getConfig().adminKey) loadRoster();
   }
   window.NexusDiscordControl = { mount, channels: CHANNELS };
 })();
