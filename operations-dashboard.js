@@ -478,6 +478,7 @@
   async function saveAll() {
     const p = collectSheet();
     if (!p.briefingText.trim()) p.briefingText = buildBriefing();
+    p.fullText = buildInfoText(p);
     const all = read(SHEETS, []);
     const i = all.findIndex(x => x.filename === mission.filename);
     if (i >= 0) all[i] = p; else all.push(p);
